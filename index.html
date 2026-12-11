@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#004C43">
+<title>OPA · Committenti (prototipo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f7f8;--ink:#203537;--muted:#7b888d;--line:#e4eaec;--teal:#158477;--teal-soft:#e9f5f1;--nav:#004C43;--nav2:#003a33;--red:#cc5857;--red-soft:#fbeceb;--orange:#b98236;--orange-soft:#fbf3e6;--blue:#5d85b5;--blue-soft:#ebf1f8;--grey-soft:#eef1f2;font-family:'DM Sans',sans-serif;color:var(--ink);font-size:14px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg)}a{color:var(--teal);text-decoration:none}button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,h3{font-family:Manrope,sans-serif;margin:0}
+.sidebar{position:fixed;inset:0 auto 0 0;width:240px;background:var(--nav);color:#fff;padding:24px 16px;display:flex;flex-direction:column;z-index:20;transition:transform .2s}
+.logo{display:flex;align-items:center;gap:10px;padding:0 8px 26px}.logo svg{height:24px}.logo span{font-size:11px;opacity:.7;letter-spacing:.08em;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:8px;color:#d7ebe6;font-weight:600}
+.nav-item.active{background:rgba(255,255,255,.12);color:#fff}
+.nav-item svg{width:18px;height:18px}
+.nav-sub{display:flex;flex-direction:column;margin:4px 0 0 30px;border-left:1px solid rgba(255,255,255,.18)}
+.nav-sub a{color:#b6d6cf;padding:8px 12px;font-size:13px}.nav-sub a.active{color:#fff;font-weight:600}
+.side-foot{margin-top:auto;font-size:11px;color:#9cc4bb;padding:0 8px;line-height:1.5}
+.main{margin-left:240px;min-height:100vh}
+.topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 32px;position:sticky;top:0;z-index:10}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}.crumbs a{color:var(--muted)}.crumbs a:hover{color:var(--teal)}.crumbs b{color:var(--ink);font-weight:600}
+.top-back{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);display:inline-grid;place-items:center;flex:none;transition:.15s}
+.top-back:hover:not(.off){border-color:var(--teal);color:var(--teal);background:var(--teal-soft)}
+.top-back.off{opacity:.35;pointer-events:none}
+.top-back svg,.back-bar svg{width:16px;height:16px}
+.back-bar{display:inline-flex;align-items:center;gap:8px;padding:7px 12px 7px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:13px;font-weight:600;margin-bottom:16px;transition:.15s}
+.back-bar:hover{border-color:var(--teal);color:var(--teal);background:var(--teal-soft)}
+.proto{margin-left:auto;font-size:11px;background:var(--orange-soft);color:var(--orange);padding:5px 10px;border-radius:20px;font-weight:600;white-space:nowrap}
+.menu-btn{display:none;border:0;background:none;padding:6px}
+.content{padding:30px 32px 60px;max-width:1300px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.eyebrow{font-size:12px;color:var(--teal);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+h1{font-size:26px}.sub{color:var(--muted);margin-top:6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px}
+.card-h{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}.card-h h2{font-size:15px}
+.card-b{padding:18px 20px}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.split{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:16px;align-items:start}
+.hub{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.hub a{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px;color:var(--ink);transition:.15s}
+.hub a:hover,.sec:hover,.row-link:hover{border-color:var(--teal);box-shadow:0 6px 20px rgba(0,76,67,.08)}
+.hub .ic{width:46px;height:46px;border-radius:12px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;margin-bottom:18px}.hub .ic svg{width:24px;height:24px}
+.hub h2{font-size:20px;margin-bottom:8px}.hub p{color:var(--muted);margin:0 0 18px;line-height:1.5}
+.hub .stats{display:flex;gap:22px;border-top:1px solid var(--line);padding-top:16px}.hub .stats strong{display:block;font-size:20px;font-family:Manrope}.hub .stats small{color:var(--muted)}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}.kpi small{color:var(--muted);font-size:12px}.kpi strong{display:block;font-size:24px;font-family:Manrope;margin-top:4px}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap;background:var(--grey-soft);color:#5b6b70}
+.b-green{background:var(--teal-soft);color:var(--teal)}.b-orange{background:var(--orange-soft);color:var(--orange)}.b-red{background:var(--red-soft);color:var(--red)}.b-blue{background:var(--blue-soft);color:var(--blue)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.bar{height:6px;background:var(--grey-soft);border-radius:6px;overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:var(--teal);border-radius:6px}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:12px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:middle}tr:last-child td{border-bottom:0}
+tr[data-go]{cursor:pointer}tr[data-go]:hover td{background:#f8fbfa}
+.muted{color:var(--muted)}.small{font-size:12px}.strong{font-weight:600}
+.filters{display:flex;gap:10px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line);align-items:center}
+.filters input,.filters select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;font:inherit}.filters input{min-width:220px}
+.search-box{position:relative;display:flex;align-items:center;flex:1;min-width:240px}
+.search-box svg{position:absolute;left:12px;width:16px;height:16px;color:var(--muted);pointer-events:none}
+.search-box input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 34px 10px 38px;background:#fff;font:inherit;outline:none;transition:.15s}
+.search-box input:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+.search-box .clr{position:absolute;right:8px;border:0;background:none;color:var(--muted);width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:16px;line-height:1}
+.search-box .clr:hover{background:var(--grey-soft);color:var(--ink)}
+.hub-search{margin-bottom:20px}
+.hub-search .search-box input{padding:13px 38px 13px 42px;font-size:14.5px;border-radius:12px;box-shadow:0 2px 8px rgba(0,76,67,.04)}
+.hub-search .search-box svg{left:14px;width:18px;height:18px}
+.search-res{margin-bottom:24px}
+.pipe{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.pipe button{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left}.pipe button.on{border-color:var(--teal);background:var(--teal-soft)}
+.pipe strong{display:block;font-size:20px;font-family:Manrope}.pipe small{font-size:11px;color:var(--muted)}
+.dl{display:grid;grid-template-columns:150px 1fr;gap:10px 14px;margin:0}.dl dt{color:var(--muted);font-size:13px}.dl dd{margin:0;font-weight:500}
+.stepper{display:flex;gap:0;margin:4px 0 8px}.step{flex:1;text-align:center;position:relative;font-size:11.5px;color:var(--muted)}
+.step:before{content:"";position:absolute;top:11px;left:-50%;right:50%;height:2px;background:var(--line)}.step:first-child:before{display:none}
+.step i{position:relative;z-index:1;display:grid;place-items:center;width:24px;height:24px;margin:0 auto 6px;border-radius:50%;background:#fff;border:2px solid var(--line);font-style:normal;font-size:11px;font-weight:700}
+.step.done i{background:var(--teal);border-color:var(--teal);color:#fff}.step.done:before,.step.cur:before{background:var(--teal)}
+.step.cur i{border-color:var(--teal);color:var(--teal)}.step.cur{color:var(--ink);font-weight:600}
+.step.ko i{background:var(--red);border-color:var(--red);color:#fff}
+.tl{list-style:none;margin:0;padding:0}.tl li{position:relative;padding:0 0 18px 22px;border-left:2px solid var(--line);margin-left:6px}.tl li:last-child{border-color:transparent;padding-bottom:0}
+.tl li:before{content:"";position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--teal)}
+.tl .t{font-weight:500}.tl .m{font-size:12px;color:var(--muted);margin-top:3px}
+.sec{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;color:var(--ink);transition:.15s}
+.sec-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.sec h3{font-size:17px;display:flex;align-items:center;gap:10px}
+.sec h3 .ic{width:36px;height:36px;border-radius:10px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center}.sec h3 svg{width:19px;height:19px}
+.sec ul{list-style:none;padding:0;margin:0 0 14px}.sec li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}.sec li span:first-child{color:var(--muted)}
+.sec .more{font-size:13px;font-weight:600;color:var(--teal)}
+.hero{background:linear-gradient(120deg,#004C43,#0d6b5f);color:#fff;border-radius:14px;padding:24px;margin-bottom:20px}
+.hero h1{color:#fff}.hero .sub{color:#cfe7e1}.hero .eyebrow{color:#9fe0d2}
+.hero-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:20px}
+.hero-grid div{background:rgba(255,255,255,.1);border-radius:10px;padding:12px 14px}.hero-grid small{display:block;color:#b9dcd4;font-size:11.5px;margin-bottom:4px}.hero-grid strong{font-size:14.5px}
+.hero .bar{background:rgba(255,255,255,.2)}.hero .bar i{background:#7fe0c9}
+.tabs{display:flex;gap:6px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.tabs a{padding:10px 16px;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px}.tabs a.on{color:var(--teal);border-color:var(--teal)}
+.tabs a .badge{margin-left:6px}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.btn{border:1px solid var(--teal);background:var(--teal);color:#fff;border-radius:8px;padding:9px 14px;font-weight:600;font-size:13px}.btn.ghost{background:#fff;color:var(--teal)}
+.list-plain{list-style:none;margin:0;padding:0}.list-plain li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.list-plain li:last-child{border:0}
+.row-link{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);margin-bottom:10px;transition:.15s}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--teal-soft);color:var(--teal);display:inline-grid;place-items:center;font-size:11px;font-weight:700;margin-right:8px;vertical-align:middle}
+.mt{margin-top:16px}.mb{margin-bottom:16px}
+@media(max-width:1100px){.g4,.hero-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}.pipe{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.3)}.main{margin-left:0}.menu-btn{display:block}.topbar{padding:0 14px}.content{padding:20px 14px}.hub,.g2,.g3{grid-template-columns:1fr}.proto{display:none}.table-wrap{overflow-x:auto}.dl{grid-template-columns:1fr}.stepper .step span{display:none}}
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sb">
+  <div class="logo"><svg viewBox="0 0 210.84 64.61"><g fill="#fff"><path d="M50.86,32.31c0-12.45-3.63-15.44-16.3-15.44s-15.92,2.99-15.92,15.44,3.26,15.45,15.92,15.45,16.3-2.99,16.3-15.45ZM0,32.31C0,12.74,12.86,0,34.56,0s34.93,12.74,34.93,32.31-12.68,32.31-34.93,32.31S0,51.88,0,32.31Z"/><path d="M96.31,16.77v15.27h15.1c6.16,0,8.67-1.22,8.67-7.670s-2.51-7.59-8.67-7.59h-15.1ZM78.81,63.67V.95h34.56c14.8,0,24.11,8.510,24.11,23.4s-9.31,23.5-24.11,23.5h-17.05v15.82h-17.51Z"/><path d="M183.82.93h-25.08l-26.88,62.73h19.64l4.29-10.3.57-1.3,6.6-15.84,2-4.82,1.64-3.960,3.94-10.59h1.23l4.15,10.59,2,4.9,1.58,3.88,6.450,15.84.49,1.3,4.24,10.3h20.13L183.82.93Z"/></g></svg><span>Planner</span></div>
+  <nav id="nav"></nav>
+  <div class="side-foot">Prototipo di struttura<br>Tutti i dati sono segnaposto</div>
+</aside>
+<div class="main">
+  <header class="topbar"><button class="menu-btn" onclick="document.getElementById('sb').classList.toggle('open')" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><a class="top-back off" id="top-back" href="#/committenti" aria-label="Torna indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a><div class="crumbs" id="crumbs"></div><span class="proto">Prototipo · dati segnaposto</span></header>
+  <main class="content" id="view"></main>
+</div>
+<script>
+/* ============ ICONE ============ */
+const I={
+ users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+ doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',
+ brief:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>',
+ euro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 7a7 7 0 1 0 0 10M4 10h10M4 14h10"/></svg>',
+ crane:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M6 21V4l12 3M6 8h12M17 7v6M15 13h4v3h-4z"/></svg>',
+ ruler:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.3 8.7 8.7 21.3a1 1 0 0 1-1.4 0l-4.6-4.6a1 1 0 0 1 0-1.4L15.3 2.7a1 1 0 0 1 1.4 0l4.6 4.6a1 1 0 0 1 0 1.4zM7.5 10.5l2 2M10.5 7.5l2 2M13.5 4.5l2 2M4.5 13.5l2 2"/></svg>',
+ wrench:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 8-8-1.3-1.3a4 4 0 0 0-5-5L14.7 6.3zM3 21l6-6"/></svg>',
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>',
+ search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+};
+
+/* ============ DATI SEGNAPOSTO ============ */
+const BASE=new Date(2026,11,11);
+const d=o=>{const x=new Date(BASE);x.setDate(x.getDate()+o);return x.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'})};
+const eur=n=>'€ '+Math.round(n).toLocaleString('it-IT');
+const pick=(a,i)=>a[((i%a.length)+a.length)%a.length];
+const EMP=Array.from({length:12},(_,i)=>`Dipendente ${i+1}`);
+const ini=n=>'D'+n.replace(/\D/g,'');
+const who=n=>`<span class="avatar">${ini(n)}</span>${n}`;
+
+const PH=['commerciale','progetto','cantiere','manutenzione'];           // ordine di ciclo di vita
+const SECTIONS=['commerciale','cantiere','progetto','manutenzione'];    // ordine di visualizzazione
+const PH_LABEL={commerciale:'Commerciale',progetto:'Progetto',cantiere:'Cantiere',manutenzione:'Manutenzione'};
+const PH_ICON={commerciale:I.euro,progetto:I.ruler,cantiere:I.crane,manutenzione:I.wrench};
+const PH_STATE={commerciale:'Fase commerciale',progetto:'In progettazione',cantiere:'In cantiere',manutenzione:'In manutenzione'};
+
+const CLIENTS=Array.from({length:6},(_,k)=>{const i=k+1;return{id:'C'+i,name:`Cliente ${i}`,piva:`IT0000000000${i}`,sector:pick(['Residenziale','Industriale','Commerciale','Pubblico','Terziario'],i),address:`Via Esempio ${i*7}, Città ${i}`,ref:`Referente ${i}`,email:`cliente${i}@esempio.it`,tel:`+39 000 000 000${i}`,pec:`cliente${i}@pec.esempio.it`,since:d(-180*i),am:pick(EMP,i)}});
+
+const K_SPEC=[['C1','cantiere'],['C1','manutenzione'],['C1','progetto'],['C2','cantiere'],['C2','manutenzione'],['C3','progetto'],['C4','manutenzione'],['C4','cantiere'],['C5','commerciale'],['C6','manutenzione']];
+const COMMESSE=K_SPEC.map(([cid,phase],k)=>{
+ const n=k+1,pi=PH.indexOf(phase),amount=45000+((n*37)%9)*12500;
+ const st=s=>{const x=PH.indexOf(s);return x<pi?'done':x===pi?'active':'todo'};
+ const progress=[10,35,55+(n%4)*8,100][pi];
+ const health=pick(['ok','ok','warn','ok','risk'],n);
+ const tickets=pi===3?Array.from({length:(n%3)+2},(_,j)=>({id:`TK-${100+n*10+j}`,title:`Ticket ${j+1} – descrizione segnaposto`,prio:pick(['Alta','Media','Bassa'],n+j),state:pick(['Aperto','In lavorazione','Chiuso','Aperto','Chiuso'],n+j),emp:pick(EMP,n+j+3),opened:d(-(j*9+n)),channel:pick(['Telefono','Email','Portale'],j)})):[];
+ const freq=pick(['Mensile','Trimestrale','Semestrale'],n),step={Mensile:30,Trimestrale:90,Semestrale:180}[freq];
+ const lavaggi=pi===3?[...Array.from({length:4},(_,j)=>({name:`Lavaggio ${j+1}`,date:d(-step*(4-j)),team:[pick(EMP,n+j),pick(EMP,n+j+5)],state:j===1&&n%2?'Saltato':'Eseguito',outcome:j===1&&n%2?'Rinviato per maltempo':'Esito regolare – note segnaposto'})),...Array.from({length:2},(_,j)=>({name:`Lavaggio ${j+5}`,date:d(step*j+7),team:[pick(EMP,n+j+2),pick(EMP,n+j+6)],state:'Programmato',outcome:'—'}))]:[];
+ const sal=Array.from({length:3},(_,j)=>{let s='Da emettere';if(pi>=3)s='Pagato';else if(pi===2)s=j===0?'Pagato':j===1?'Fatturato':'Da emettere';else if(pi===1&&j===0)s='Fatturato';return{name:`SAL ${j+1}`,amount:amount/3,state:s,date:d(-150+j*50+n)}});
+ return{id:'K'+n,n,name:`Commessa ${n}`,code:`COM-2026-${String(n).padStart(3,'0')}`,clientId:cid,title:`Progetto ${n} – oggetto segnaposto`,phase,pi,st,progress,health,amount,
+  pm:pick(EMP,n+1),start:d(-200+n*8),end:d(60+n*20),address:`Via Cantiere ${n}, Città ${n}`,
+  commerciale:{ref:pick(EMP,n),offer:`Preventivo ${n+20}`,contract:`Contratto ${n}`,signed:d(-210+n*8),pay:pick(['30/60/90 gg','Bonifico a SAL','Anticipo 30% + SAL'],n),sal,docs:['Offerta firmata','Contratto','Capitolato']},
+  progetto:{lead:pick(EMP,n+2),stage:pi>=2?'Esecutivo':pick(['Preliminare','Definitivo'],n),tavole:Array.from({length:5},(_,j)=>({name:`Tavola ${j+1}`,rev:`Rev. ${(n+j)%3}`,state:pi>=2?'Approvata':pick(['Approvata','In revisione','Da elaborare'],j+n),date:d(-90+j*6)})),pratiche:[{name:'Pratica autorizzativa 1',state:pi>=2?'Rilasciata':'In istruttoria'},{name:'Pratica 2',state:pi>=2?'Rilasciata':'Da presentare'}]},
+  cantiere:{chief:pick(EMP,n+4),team:[pick(EMP,n+5),pick(EMP,n+6),pick(EMP,n+7)],progress:pi===2?progress:pi>2?100:0,start:pi>=2?d(-80+n):'Da definire',end:pi>=2?d(30+n*5):'Da definire',log:pi>=2?Array.from({length:4},(_,j)=>({date:d(-j*3-1),who:pick(EMP,n+j+5),text:`Attività di cantiere ${4-j} – descrizione segnaposto`})):[],issues:health==='ok'?[]:[{text:'Criticità segnaposto 1',level:health==='risk'?'Alta':'Media'}]},
+  manutenzione:{contract:pi===3?`Contratto manutenzione ${n}`:'Da attivare',expiry:pi===3?d(200+n*15):'—',freq,tickets,lavaggi,tech:pick(EMP,n+8)}
+ }});
+
+const STEPS=['Richiesta','Sopralluogo','Elaborazione','Inviato','Negoziazione','Esito'];
+const STEP_FULL=['Richiesta ricevuta','Sopralluogo','In elaborazione','Inviato al cliente','In negoziazione','Esito'];
+const NEXT=['Programmare il sopralluogo','Eseguire sopralluogo e rilievi','Completare computo e offerta','Attendere riscontro del cliente','Chiudere la trattativa','—'];
+const P_SPEC=[['Committente 7',null,0,2],['Committente 8',null,1,4],['Cliente 1','C1',2,1],['Committente 9',null,2,6],['Cliente 3','C3',3,3],['Cliente 4','C4',4,5],['Committente 10',null,3,7],['Committente 11',null,1,2],['Cliente 5','C5',5,1,'accepted','K9'],['Committente 12',null,5,8,'rejected'],['Cliente 1','C1',0,9]];
+const PREV=P_SPEC.map(([who_,cid,step,e,out,kid],k)=>{
+ const n=k+1,emp=EMP[e-1],rec=-70+n*5,ev=[];
+ ev.push({date:d(rec),by:'Sistema',text:`Richiesta ricevuta da ${who_} (canale: ${pick(['email','telefono','sito web'],n)})`});
+ ev.push({date:d(rec+1),by:'Dipendente 1',text:`Preventivo affidato a ${emp}`});
+ if(step>=1)ev.push({date:d(rec+4),by:emp,text:step===1?'Sopralluogo programmato':'Sopralluogo eseguito, rilievi caricati'});
+ if(step>=2)ev.push({date:d(rec+8),by:emp,text:step===2?`Elaborazione computo in corso (bozza al ${40+n*3}%)`:'Computo metrico completato (rev. 1)'});
+ if(step>=3)ev.push({date:d(rec+12),by:emp,text:'Preventivo inviato al committente'});
+ if(step>=4)ev.push({date:d(rec+16),by:who_,text:'Richiesta modifiche: revisione importi – rev. 2'});
+ if(step>=5)ev.push({date:d(rec+20),by:emp,text:out==='accepted'?`Preventivo accettato → creata ${kid?COMMESSE.find(c=>c.id===kid).name:'commessa'}`:'Preventivo rifiutato dal committente (motivo segnaposto)'});
+ const state=step<5?STEP_FULL[step]:out==='accepted'?'Accettato':'Rifiutato';
+ return{id:'P'+n,n,name:`Preventivo ${n}`,code:`PRV-2026-${String(n).padStart(3,'0')}`,who:who_,clientId:cid,step,out,kid,emp,support:pick(EMP,e+3),
+  subject:`Oggetto preventivo ${n} – descrizione segnaposto`,type:pick(['Nuova installazione','Ristrutturazione','Ampliamento','Manutenzione straordinaria'],n),
+  amount:20000+((n*53)%11)*7500,received:d(rec),due:d(rec+30),prio:pick(['Alta','Media','Bassa'],n),state,open:step<5,progress:Math.round(step/5*100),ev:ev.reverse(),next:NEXT[step],
+  docs:['Richiesta del cliente','Rilievo sopralluogo','Computo metrico','Offerta PDF'].slice(0,Math.max(1,step+1))}});
+
+const cli=id=>CLIENTS.find(c=>c.id===id);
+const kOf=cid=>COMMESSE.filter(c=>c.clientId===cid);
+const pOf=cid=>PREV.filter(p=>p.clientId===cid&&p.open);
+const openT=k=>k.manutenzione.tickets.filter(t=>t.state!=='Chiuso');
+
+/* ============ HELPERS UI ============ */
+const B=(t,c='')=>`<span class="badge ${c}">${t}</span>`;
+const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
+const pStateB=p=>p.out==='accepted'?B('Accettato','b-green'):p.out==='rejected'?B('Rifiutato','b-red'):B(p.state,['b-blue','b-blue','b-orange','b-orange','b-orange'][p.step]);
+const healthB=h=>({ok:B('<i class="dot"></i>In linea','b-green'),warn:B('<i class="dot"></i>Attenzione','b-orange'),risk:B('<i class="dot"></i>Criticità','b-red')})[h];
+const secB=s=>({done:B('Completata','b-green'),active:B('In corso','b-orange'),todo:B('Da avviare')})[s];
+const genB=s=>{const m={'Pagato':'b-green','Fatturato':'b-blue','Approvata':'b-green','In revisione':'b-orange','Rilasciata':'b-green','In istruttoria':'b-orange','Aperto':'b-red','In lavorazione':'b-orange','Chiuso':'b-green','Eseguito':'b-green','Programmato':'b-blue','Saltato':'b-red','Alta':'b-red','Media':'b-orange','Bassa':'b-blue'};return B(s,m[s]||'')};
+const tl=ev=>`<ul class="tl">${ev.map(e=>`<li><div class="t">${e.text}</div><div class="m">${e.date} · ${e.by}</div></li>`).join('')}</ul>`;
+const dl=rows=>`<dl class="dl">${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+const card=(title,body,extra='')=>`<section class="card"><div class="card-h"><h2>${title}</h2>${extra}</div><div class="card-b">${body}</div></section>`;
+const tcard=(title,head,rows,extra='')=>`<section class="card"><div class="card-h"><h2>${title}</h2>${extra}</div><div class="table-wrap"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${head.length}" class="empty">Nessun elemento</td></tr>`}</tbody></table></div></section>`;
+const head=(eb,title,sub,right='')=>`<div class="head"><div><div class="eyebrow">${eb}</div><h1>${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div>${right}</div>`;
+
+/* ============ VISTE ============ */
+const F={qHub:'',qPrev:'',qCli:'',step:'all',emp:'all'};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const searchBox=(id,val,ph,key)=>`<div class="search-box">${I.search}<input id="${id}" type="search" placeholder="${ph}" value="${esc(val)}" autocomplete="off">${val?`<button type="button" class="clr" data-clear="${key}" aria-label="Pulisci ricerca">×</button>`:''}</div>`;
+const matchPrev=(p,q)=>{const s=q.trim().toLowerCase();return !s||[p.name,p.code,p.who,p.subject,p.emp,p.state,p.type].join(' ').toLowerCase().includes(s)};
+const matchCli=(c,q)=>{const s=q.trim().toLowerCase();return !s||[c.name,c.sector,c.address,c.ref,c.am,c.piva,c.email].join(' ').toLowerCase().includes(s)};
+
+function vHub(){
+ const open=PREV.filter(p=>p.open).length,act=COMMESSE.length;
+ const q=F.qHub.trim();
+ let res='';
+ if(q){
+  const ps=PREV.filter(p=>matchPrev(p,q)),cs=CLIENTS.filter(c=>matchCli(c,q));
+  res=`<div class="grid g2 search-res">
+   ${card(`Preventivi trovati (${ps.length})`,ps.length?ps.map(p=>`<a class="row-link" href="#/preventivi/${p.id}"><div><div class="strong">${p.name} <span class="small muted">· ${p.code}</span></div><div class="small muted">${p.who} · ${p.emp}</div></div>${pStateB(p)}</a>`).join(''):'<div class="empty">Nessun preventivo trovato</div>')}
+   ${card(`Clienti trovati (${cs.length})`,cs.length?cs.map(c=>{const ks=kOf(c.id).length,pr=pOf(c.id).length;return`<a class="row-link" href="#/clienti/${c.id}"><div><div class="strong">${c.name}</div><div class="small muted">${c.sector} · ${c.ref}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${B(ks+' comm.','b-green')}${pr?B(pr+' prev.','b-orange'):''}</div></a>`}).join(''):'<div class="empty">Nessun cliente trovato</div>')}
+  </div>`;
+ }
+ return head('Committenti','Committenti','Gestione dei preventivi in corso e dei clienti con contratti attivi.')+
+ `<div class="hub-search">${searchBox('q-hub',F.qHub,'Cerca tra preventivi e clienti (nome, codice, referente, assegnatario…)','qHub')}</div>`+res+
+ `<div class="hub">
+  <a href="#/preventivi"><div class="ic">${I.doc}</div><h2>Gestione preventivi</h2><p>Tutti i preventivi in lavorazione: a chi sono affidati, a che punto è l'elaborazione e lo storico di cosa è successo.</p>
+   <div class="stats"><div><strong>${open}</strong><small>In corso</small></div><div><strong>${PREV.filter(p=>p.out==='accepted').length}</strong><small>Accettati</small></div><div><strong>${eur(PREV.filter(p=>p.open).reduce((s,p)=>s+p.amount,0))}</strong><small>Valore in trattativa</small></div></div></a>
+  <a href="#/clienti"><div class="ic">${I.users}</div><h2>Clienti</h2><p>I clienti con contratti attivi: anagrafica, commesse e stato di commerciale, cantiere, progetto e manutenzione.</p>
+   <div class="stats"><div><strong>${CLIENTS.length}</strong><small>Clienti attivi</small></div><div><strong>${act}</strong><small>Commesse attive</small></div><div><strong>${COMMESSE.reduce((s,k)=>s+openT(k).length,0)}</strong><small>Ticket aperti</small></div></div></a>
+ </div>`;
+}
+
+function vPrevList(){
+ const counts=STEPS.map((_,i)=>PREV.filter(p=>p.open&&p.step===i).length);
+ const list=PREV.filter(p=>(F.step==='all'||(F.step==='ok'?p.out==='accepted':F.step==='ko'?p.out==='rejected':p.open&&p.step==+F.step))&&(F.emp==='all'||p.emp===F.emp)&&matchPrev(p,F.qPrev));
+ const pb=(k,label,n)=>`<button class="${F.step==k?'on':''}" data-step="${k}"><strong>${n}</strong><small>${label}</small></button>`;
+ return head('Committenti › Gestione preventivi','Gestione preventivi','Pipeline dei preventivi, assegnatari e avanzamento dell\'elaborazione.',`<button class="btn" onclick="alert('Prototipo: azione segnaposto')">+ Nuovo preventivo</button>`)+
+ `<div class="pipe">${pb('all','Tutti',PREV.length)}${STEPS.slice(0,5).map((s,i)=>pb(i,STEP_FULL[i],counts[i])).join('')}${pb('ok','Accettati',PREV.filter(p=>p.out==='accepted').length)}${pb('ko','Rifiutati',PREV.filter(p=>p.out==='rejected').length)}</div>
+ <section class="card"><div class="filters">${searchBox('q-prev',F.qPrev,'Cerca tra i preventivi (nome, codice, committente, assegnatario…)','qPrev')}<select id="emp"><option value="all">Tutti gli assegnatari</option>${[...new Set(PREV.map(p=>p.emp))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).map(e=>`<option ${F.emp===e?'selected':''}>${e}</option>`).join('')}</select></div>
+ <div class="table-wrap"><table><thead><tr><th>Preventivo</th><th>Committente</th><th>Affidato a</th><th>Stato</th><th>Avanzamento</th><th>Ultimo evento</th><th>Scadenza</th></tr></thead><tbody>
+ ${list.map(p=>`<tr data-go="#/preventivi/${p.id}"><td><div class="strong">${p.name}</div><div class="small muted">${p.code}</div></td><td>${p.who}${p.clientId?'<div class="small muted">Cliente esistente</div>':'<div class="small muted">Nuovo committente</div>'}</td><td>${who(p.emp)}</td><td>${pStateB(p)}</td><td style="min-width:120px">${bar(p.progress)}<div class="small muted">${p.progress}%</div></td><td><div class="small">${p.ev[0].text}</div><div class="small muted">${p.ev[0].date}</div></td><td class="small">${p.open?p.due:'—'}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Nessun preventivo con questi filtri</td></tr>'}
+ </tbody></table></div></section>`;
+}
+
+function vPrev(id){
+ const p=PREV.find(x=>x.id===id);if(!p)return nf();
+ const steps=STEPS.map((s,i)=>{let c=i<p.step?'done':i===p.step?'cur':'';if(i===5&&p.step===5)c=p.out==='rejected'?'ko':'done';return`<div class="step ${c}"><i>${c==='done'?'✓':c==='ko'?'✕':i+1}</i><span>${i===5&&p.step===5?p.state:s}</span></div>`}).join('');
+ const link=p.clientId?`<a href="#/clienti/${p.clientId}">${p.who}</a>`:p.who;
+ return head(`Gestione preventivi › ${p.code}`,p.name,p.subject,pStateB(p))+
+ `<section class="card mb"><div class="card-b"><div class="stepper">${steps}</div>${p.open?`<div class="small muted" style="margin-top:12px">Prossima azione: <b style="color:var(--ink)">${p.next}</b> · in carico a ${p.emp}</div>`:p.kid?`<div class="small" style="margin-top:12px">Convertito in <a href="#/commesse/${p.kid}">${COMMESSE.find(c=>c.id===p.kid).name}</a></div>`:''}</div></section>
+ <div class="split"><div class="grid">
+  ${card('Dati del preventivo',dl([['Committente',link],['Tipologia',p.type],['Importo stimato',eur(p.amount)],['Ricevuto il',p.received],['Scadenza offerta',p.due],['Priorità',genB(p.prio)],['Avanzamento',`${bar(p.progress)}<span class="small muted">${p.progress}%</span>`]]))}
+  ${card('Cosa è successo',tl(p.ev),`<span class="small muted">${p.ev.length} eventi</span>`)}
+ </div><div class="grid">
+  ${card('Affidamento',`<ul class="list-plain"><li><span>${who(p.emp)}</span>${B('Responsabile','b-green')}</li><li><span>${who(p.support)}</span>${B('Supporto tecnico')}</li></ul>`)}
+  ${card('Documenti',`<ul class="list-plain">${p.docs.map((x,i)=>`<li><span>${I.doc.replace('<svg','<svg width="16" style="vertical-align:-3px;margin-right:6px;color:var(--teal)"')}${x}</span><span class="small muted">${d(-60+p.n*5+i*4)}</span></li>`).join('')}</ul>`)}
+  ${card('Note interne','<p class="muted" style="margin:0;line-height:1.6">Nota segnaposto: qui il team annota richieste particolari del committente, vincoli tecnici e accordi presi.</p>')}
+ </div></div>`;
+}
+
+function vClients(){
+ const list=CLIENTS.filter(c=>matchCli(c,F.qCli));
+ const label=F.qCli.trim()?`${list.length} di ${CLIENTS.length} clienti`:`${CLIENTS.length} clienti`;
+ return head('Committenti › Clienti','Clienti','Clienti con contratti attivi.')+
+ `<section class="card"><div class="card-h"><h2>${label}</h2></div><div class="filters">${searchBox('q-cli',F.qCli,'Cerca tra i clienti (nome, settore, referente, sede, account…)','qCli')}</div>
+ <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Settore</th><th>Referente</th><th>Commesse attive</th><th>In preventivo</th><th>Ticket aperti</th><th>Account</th></tr></thead><tbody>
+ ${list.map(c=>{const ks=kOf(c.id),t=ks.reduce((s,k)=>s+openT(k).length,0);return`<tr data-go="#/clienti/${c.id}"><td><div class="strong">${c.name}</div><div class="small muted">${c.address}</div></td><td>${c.sector}</td><td>${c.ref}</td><td>${B(ks.length,'b-green')}</td><td>${pOf(c.id).length?B(pOf(c.id).length,'b-orange'):'<span class="muted">0</span>'}</td><td>${t?B(t,'b-red'):'<span class="muted">0</span>'}</td><td>${who(c.am)}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">Nessun cliente trovato</td></tr>'}
+ </tbody></table></div></section>`;
+}
+
+function vClient(id){
+ const c=cli(id);if(!c)return nf();
+ const ks=kOf(id),ps=pOf(id),t=ks.reduce((s,k)=>s+openT(k).length,0);
+ const summary=[`${ks.length} commess${ks.length===1?'a attiva':'e attive'}`,ps.length?`${ps.length} in preventivo`:null,t?`${t} ticket apert${t===1?'o':'i'}`:null].filter(Boolean).join(' · ');
+ return head('Clienti › Scheda cliente',c.name,summary,`<button class="btn ghost" onclick="alert('Prototipo: azione segnaposto')">Modifica anagrafica</button>`)+
+ `<div class="grid g4 mb"><div class="kpi"><small>Commesse attive</small><strong>${ks.length}</strong></div><div class="kpi"><small>In preventivo</small><strong>${ps.length}</strong></div><div class="kpi"><small>Ticket aperti</small><strong>${t}</strong></div><div class="kpi"><small>Valore contratti</small><strong>${eur(ks.reduce((s,k)=>s+k.amount,0))}</strong></div></div>
+ <div class="split"><div>
+  <h2 style="font-size:16px;margin:4px 0 12px">Commesse</h2>
+  ${ks.map(k=>`<a class="row-link" href="#/commesse/${k.id}"><div><div class="strong">${k.name} <span class="small muted">· ${k.code}</span></div><div class="small muted">${k.title}</div></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${B(PH_STATE[k.phase],'b-blue')}${healthB(k.health)}<div style="width:90px">${bar(k.progress)}</div></div></a>`).join('')}
+  ${ps.length?`<h2 style="font-size:16px;margin:22px 0 12px">Preventivi in corso</h2>`+ps.map(p=>`<a class="row-link" href="#/preventivi/${p.id}"><div><div class="strong">${p.name}</div><div class="small muted">${p.subject}</div></div><div style="display:flex;gap:10px;align-items:center">${pStateB(p)}<span class="small muted">${p.emp}</span></div></a>`).join(''):''}
+ </div><div class="grid">
+  ${card('Anagrafica',dl([['Ragione sociale',c.name],['P. IVA',c.piva],['Settore',c.sector],['Sede',c.address],['Referente',c.ref],['Telefono',c.tel],['Email',c.email],['PEC',c.pec],['Cliente dal',c.since],['Account interno',c.am]]))}
+ </div></div>`;
+}
+
+function secSummary(k,s){
+ const x=k[s];
+ const rows={
+  commerciale:()=>[['Valore contratto',eur(k.amount)],['SAL pagati',`${x.sal.filter(a=>a.state==='Pagato').length} / ${x.sal.length}`],['Referente',x.ref]],
+  cantiere:()=>[['Avanzamento',x.progress+'%'],['Capo cantiere',x.chief],['Fine prevista',x.end]],
+  progetto:()=>[['Fase progettuale',x.stage],['Tavole approvate',`${x.tavole.filter(a=>a.state==='Approvata').length} / ${x.tavole.length}`],['Responsabile',x.lead]],
+  manutenzione:()=>[['Contratto',x.contract],['Ticket aperti',openT(k).length],['Prossimo lavaggio',(x.lavaggi.find(l=>l.state==='Programmato')||{}).date||'—']]
+ }[s]();
+ return`<a class="sec" href="#/commesse/${k.id}/${s}"><div class="sec-top"><h3><span class="ic">${PH_ICON[s]}</span>${PH_LABEL[s]}</h3>${secB(k.st(s))}</div><ul>${rows.map(([a,b])=>`<li><span>${a}</span><span class="strong">${b}</span></li>`).join('')}</ul><span class="more">Apri dettaglio →</span></a>`;
+}
+
+function kHero(k,compact){
+ const c=cli(k.clientId);
+ return`<div class="hero"><div class="eyebrow">${c.name} · ${k.code}</div><h1>${k.name}</h1><div class="sub">${k.title}</div>
+ ${compact?'':`<div class="hero-grid"><div><small>Stato generale</small><strong>${PH_STATE[k.phase]}</strong></div><div><small>Salute</small><strong>${{ok:'In linea',warn:'Attenzione',risk:'Criticità'}[k.health]}</strong></div><div><small>Project manager</small><strong>${k.pm}</strong></div><div><small>Periodo</small><strong>${k.start} → ${k.end}</strong></div><div><small>Avanzamento complessivo · ${k.progress}%</small>${bar(k.progress)}</div></div>`}
+ </div>`;
+}
+
+function vCommessa(id){
+ const k=COMMESSE.find(x=>x.id===id);if(!k)return nf();
+ const ev=[{date:d(-2),by:k.pm,text:`Aggiornamento stato: ${PH_STATE[k.phase]}`},{date:d(-9),by:k.commerciale.ref,text:'Emesso documento commerciale segnaposto'},{date:d(-20),by:k.progetto.lead,text:'Caricata revisione tavole'},{date:d(-40),by:'Sistema',text:`Commessa creata da ${k.commerciale.offer}`}];
+ return kHero(k)+`<div class="grid g4 mb">${SECTIONS.map(s=>secSummary(k,s)).join('')}</div>
+ <div class="grid g2">${card('Ultime attività',tl(ev))}${card('Dati commessa',dl([['Cliente',`<a href="#/clienti/${k.clientId}">${cli(k.clientId).name}</a>`],['Codice',k.code],['Indirizzo',k.address],['Valore',eur(k.amount)],['Preventivo di origine',k.commerciale.offer],['Project manager',k.pm]]))}</div>`;
+}
+
+function vSection(id,s,tab){
+ const k=COMMESSE.find(x=>x.id===id);if(!k||!PH_LABEL[s])return nf();
+ const x=k[s];let body='';
+ const nav=`<div class="tabs">${SECTIONS.map(t=>`<a class="${t===s?'on':''}" href="#/commesse/${k.id}/${t}">${PH_LABEL[t]}</a>`).join('')}</div>`;
+ if(s==='commerciale')body=`<div class="grid g3 mb"><div class="kpi"><small>Valore contratto</small><strong>${eur(k.amount)}</strong></div><div class="kpi"><small>Incassato</small><strong>${eur(x.sal.filter(a=>a.state==='Pagato').reduce((t,a)=>t+a.amount,0))}</strong></div><div class="kpi"><small>Da incassare</small><strong>${eur(x.sal.filter(a=>a.state!=='Pagato').reduce((t,a)=>t+a.amount,0))}</strong></div></div>
+  <div class="split">${tcard('Stati avanzamento lavori (SAL) e fatturazione',['Voce','Data','Importo','Stato'],x.sal.map(a=>`<tr><td class="strong">${a.name}</td><td>${a.date}</td><td>${eur(a.amount)}</td><td>${genB(a.state)}</td></tr>`))}
+  <div class="grid">${card('Contratto',dl([['Preventivo di origine',x.offer],['Contratto',x.contract],['Firmato il',x.signed],['Pagamenti',x.pay],['Referente commerciale',x.ref]]))}${card('Documenti',`<ul class="list-plain">${x.docs.map(t=>`<li><span>${t}</span><span class="small muted">PDF</span></li>`).join('')}</ul>`)}</div></div>`;
+ if(s==='cantiere')body=k.pi<2?`<section class="card"><div class="empty">Cantiere non ancora avviato · apertura prevista dopo la fase di progetto.<br><br>${dl([['Capo cantiere previsto',x.chief],['Squadra prevista',x.team.join(', ')]])}</div></section>`:
+  `<div class="grid g3 mb"><div class="kpi"><small>Avanzamento lavori</small><strong>${x.progress}%</strong>${bar(x.progress)}</div><div class="kpi"><small>Inizio lavori</small><strong>${x.start}</strong></div><div class="kpi"><small>Fine prevista</small><strong>${x.end}</strong></div></div>
+  <div class="split">${card('Giornale dei lavori',tl(x.log.map(l=>({date:l.date,by:l.who,text:l.text}))))}
+  <div class="grid">${card('Squadra',`<ul class="list-plain"><li><span>${who(x.chief)}</span>${B('Capo cantiere','b-green')}</li>${x.team.map(t=>`<li><span>${who(t)}</span>${B('Operativo')}</li>`).join('')}</ul>`)}${card('Criticità',x.issues.length?`<ul class="list-plain">${x.issues.map(i=>`<li><span>${i.text}</span>${genB(i.level)}</li>`).join('')}</ul>`:'<span class="muted">Nessuna criticità aperta</span>')}${card('Luogo',dl([['Indirizzo',k.address]]))}</div></div>`;
+ if(s==='progetto')body=`<div class="split">${tcard('Elaborati / tavole',['Elaborato','Revisione','Data','Stato'],x.tavole.map(t=>`<tr><td class="strong">${t.name}</td><td>${t.rev}</td><td>${t.date}</td><td>${genB(t.state)}</td></tr>`))}
+  <div class="grid">${card('Progetto',dl([['Responsabile',x.lead],['Fase progettuale',x.stage],['Stato sezione',secB(k.st('progetto'))]]))}${card('Pratiche e autorizzazioni',`<ul class="list-plain">${x.pratiche.map(p=>`<li><span>${p.name}</span>${genB(p.state)}</li>`).join('')}</ul>`)}</div></div>`;
+ if(s==='manutenzione'){
+  if(k.pi<3)body=`<section class="card"><div class="empty">Manutenzione non ancora attiva per questa commessa.<br>Si attiverà al termine del cantiere con il contratto di manutenzione.</div></section>`;
+  else{
+   tab=tab==='lavaggi'?'lavaggi':'ticket';const ot=openT(k).length,nl=x.lavaggi.filter(l=>l.state==='Programmato');
+   const sub=`<div class="tabs"><a class="${tab==='ticket'?'on':''}" href="#/commesse/${k.id}/manutenzione/ticket">Ticket ${B(ot,ot?'b-red':'')}</a><a class="${tab==='lavaggi'?'on':''}" href="#/commesse/${k.id}/manutenzione/lavaggi">Lavaggi ${B(nl.length,'b-blue')}</a></div>`;
+   body=`<div class="grid g4 mb"><div class="kpi"><small>Contratto</small><strong style="font-size:16px">${x.contract}</strong></div><div class="kpi"><small>Scadenza contratto</small><strong style="font-size:18px">${x.expiry}</strong></div><div class="kpi"><small>Ticket aperti</small><strong>${ot}</strong></div><div class="kpi"><small>Frequenza lavaggi</small><strong style="font-size:18px">${x.freq}</strong></div></div>`+sub+
+   (tab==='ticket'?tcard('Ticket della commessa',['Ticket','Oggetto','Canale','Aperto il','Priorità','Assegnato a','Stato'],x.tickets.map(t=>`<tr><td class="strong">${t.id}</td><td>${t.title}</td><td>${t.channel}</td><td>${t.opened}</td><td>${genB(t.prio)}</td><td>${who(t.emp)}</td><td>${genB(t.state)}</td></tr>`),`<button class="btn" onclick="alert('Prototipo: azione segnaposto')">+ Apri ticket</button>`)
+   :`<div class="split">${tcard('Interventi periodici di lavaggio',['Intervento','Data','Squadra','Stato','Esito'],x.lavaggi.slice().reverse().map(l=>`<tr><td class="strong">${l.name}</td><td>${l.date}</td><td class="small">${l.team.join(', ')}</td><td>${genB(l.state)}</td><td class="small muted">${l.outcome}</td></tr>`))}${card('Pianificazione',dl([['Frequenza',x.freq],['Prossimo intervento',nl[0]?nl[0].date:'—'],['Eseguiti',x.lavaggi.filter(l=>l.state==='Eseguito').length],['Saltati / rinviati',x.lavaggi.filter(l=>l.state==='Saltato').length],['Tecnico referente',x.tech]]))}</div>`);
+  }
+ }
+ return kHero(k,true)+nav+body;
+}
+const nf=()=>`<section class="card"><div class="empty">Pagina non trovata. <a href="#/committenti">Torna a Committenti</a></div></section>`;
+
+/* ============ ROUTER ============ */
+function route(){
+ const parts=(location.hash.replace(/^#\/?/,'')||'committenti').split('/');
+ const [a,b,c,e]=parts;let html,cr=[['Committenti','#/committenti']],sub='',back=null;
+ if(a==='preventivi'){sub='preventivi';cr.push(['Gestione preventivi','#/preventivi']);if(b){const p=PREV.find(x=>x.id===b);cr.push([p?p.name:b]);back=['Gestione preventivi','#/preventivi'];html=vPrev(b)}else{back=['Committenti','#/committenti'];html=vPrevList()}}
+ else if(a==='clienti'){sub='clienti';cr.push(['Clienti','#/clienti']);if(b){cr.push([cli(b)?cli(b).name:b]);back=['Clienti','#/clienti'];html=vClient(b)}else{back=['Committenti','#/committenti'];html=vClients()}}
+ else if(a==='commesse'){sub='clienti';const k=COMMESSE.find(x=>x.id===b);cr.push(['Clienti','#/clienti']);if(k){const cl=cli(k.clientId);cr.push([cl.name,'#/clienti/'+k.clientId]);cr.push([k.name,'#/commesse/'+k.id]);back=c?[k.name,'#/commesse/'+k.id]:[cl.name,'#/clienti/'+k.clientId];if(c){cr.push([PH_LABEL[c]||c,c==='manutenzione'&&e?'#/commesse/'+k.id+'/manutenzione':null]);if(c==='manutenzione'&&e)cr.push([e==='lavaggi'?'Lavaggi':'Ticket'])}}else back=['Clienti','#/clienti'];html=c?vSection(b,c,e):vCommessa(b)}
+ else html=vHub();
+ cr[cr.length-1][1]=null;
+ const tb=document.getElementById('top-back');
+ if(back){tb.classList.remove('off');tb.href=back[1];tb.title=`Torna a ${back[0]}`;tb.removeAttribute('aria-disabled')}
+ else{tb.classList.add('off');tb.href='#/committenti';tb.title='Sei nella pagina iniziale';tb.setAttribute('aria-disabled','true')}
+ document.getElementById('crumbs').innerHTML=cr.map(([t,h],i)=>(i?'<span>›</span>':'')+(h?`<a href="${h}">${t}</a>`:`<b>${t}</b>`)).join('');
+ document.getElementById('nav').innerHTML=`<a class="nav-item active" href="#/committenti">${I.users}Committenti</a><div class="nav-sub"><a class="${sub==='preventivi'?'active':''}" href="#/preventivi">Gestione preventivi</a><a class="${sub==='clienti'?'active':''}" href="#/clienti">Clienti</a></div>`;
+ document.getElementById('view').innerHTML=(back?`<a class="back-bar" href="${back[1]}">${I.back}<span>Torna a ${back[0]}</span></a>`:'')+html;
+ document.getElementById('sb').classList.remove('open');
+ bind();
+}
+function bind(){
+ document.querySelectorAll('[data-go]').forEach(r=>r.onclick=()=>location.hash=r.dataset.go);
+ document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{F.step=b.dataset.step;route()});
+ [['q-hub','qHub'],['q-prev','qPrev'],['q-cli','qCli']].forEach(([id,key])=>{
+  const el=document.getElementById(id);if(el)el.oninput=()=>{const pos=el.selectionStart;F[key]=el.value;route();const n=document.getElementById(id);if(n){n.focus();n.setSelectionRange(pos,pos)}};
+ });
+ document.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>{const key=b.dataset.clear;F[key]='';route();const id={qHub:'q-hub',qPrev:'q-prev',qCli:'q-cli'}[key];const n=document.getElementById(id);if(n)n.focus()});
+ const em=document.getElementById('emp');if(em)em.onchange=()=>{F.emp=em.value;route()};
+}
+let last='';window.addEventListener('hashchange',()=>{const base=location.hash.split('/').slice(0,3).join('/');if(base!==last)window.scrollTo(0,0);last=base;route()});route();
+</script>
+</body>
+</html>
