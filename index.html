@@ -118,7 +118,6 @@ const I={
  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
  doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',
  brief:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>',
- euro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 7a7 7 0 1 0 0 10M4 10h10M4 14h10"/></svg>',
  crane:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M6 21V4l12 3M6 8h12M17 7v6M15 13h4v3h-4z"/></svg>',
  ruler:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.3 8.7 8.7 21.3a1 1 0 0 1-1.4 0l-4.6-4.6a1 1 0 0 1 0-1.4L15.3 2.7a1 1 0 0 1 1.4 0l4.6 4.6a1 1 0 0 1 0 1.4zM7.5 10.5l2 2M10.5 7.5l2 2M13.5 4.5l2 2M4.5 13.5l2 2"/></svg>',
  wrench:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 8-8-1.3-1.3a4 4 0 0 0-5-5L14.7 6.3zM3 21l6-6"/></svg>',
@@ -129,7 +128,6 @@ const I={
 /* ============ DATI SEGNAPOSTO ============ */
 const BASE=new Date(2026,11,11);
 const d=o=>{const x=new Date(BASE);x.setDate(x.getDate()+o);return x.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'})};
-const eur=n=>'€ '+Math.round(n).toLocaleString('it-IT');
 const pick=(a,i)=>a[((i%a.length)+a.length)%a.length];
 const EMP=Array.from({length:12},(_,i)=>`Dipendente ${i+1}`);
 const ini=n=>'D'+n.replace(/\D/g,'');
@@ -138,7 +136,7 @@ const who=n=>`<span class="avatar">${ini(n)}</span>${n}`;
 const PH=['commerciale','progettazione','cantiere','manutenzione'];           // ordine di ciclo di vita
 const SECTIONS=['commerciale','cantiere','progettazione','manutenzione'];    // ordine di visualizzazione
 const PH_LABEL={commerciale:'Commerciale',progettazione:'Progettazione',cantiere:'Cantiere',manutenzione:'Manutenzione'};
-const PH_ICON={commerciale:I.euro,progettazione:I.ruler,cantiere:I.crane,manutenzione:I.wrench};
+const PH_ICON={commerciale:I.brief,progettazione:I.ruler,cantiere:I.crane,manutenzione:I.wrench};
 const PH_STATE={commerciale:'Fase commerciale',progettazione:'In progettazione',cantiere:'In cantiere',manutenzione:'In manutenzione'};
 
 const CLIENTS=Array.from({length:6},(_,k)=>{const i=k+1;return{id:'C'+i,name:`Cliente ${i}`,piva:`IT0000000000${i}`,sector:pick(['Residenziale','Industriale','Commerciale','Pubblico','Terziario'],i),address:`Via Esempio ${i*7}, Città ${i}`,ref:`Referente ${i}`,email:`cliente${i}@esempio.it`,tel:`+39 000 000 000${i}`,pec:`cliente${i}@pec.esempio.it`,since:d(-180*i),am:pick(EMP,i)}});
@@ -146,14 +144,14 @@ const CLIENTS=Array.from({length:6},(_,k)=>{const i=k+1;return{id:'C'+i,name:`Cl
 const TASK_TITLES=['Rilievo tecnico e impostazione','Elaborazione tavole preliminari','Calcoli strutturali e dimensionamento','Verifica normativa e vincoli','Disegni esecutivi di dettaglio','Computo metrico e specifiche','Revisione interna e consegna'];
 const K_SPEC=[['C1','cantiere'],['C1','manutenzione'],['C1','progettazione'],['C2','cantiere'],['C2','manutenzione'],['C3','progettazione'],['C4','manutenzione'],['C4','cantiere'],['C5','commerciale'],['C6','manutenzione']];
 const COMMESSE=K_SPEC.map(([cid,phase],k)=>{
- const n=k+1,pi=PH.indexOf(phase),amount=45000+((n*37)%9)*12500;
+ const n=k+1,pi=PH.indexOf(phase);
  const st=s=>{const x=PH.indexOf(s);return x<pi?'done':x===pi?'active':'todo'};
  const progress=[10,35,55+(n%4)*8,100][pi];
  const health=pick(['ok','ok','warn','ok','risk'],n);
  const tickets=pi===3?Array.from({length:(n%3)+2},(_,j)=>({id:`TK-${100+n*10+j}`,title:`Ticket ${j+1} – descrizione segnaposto`,prio:pick(['Alta','Media','Bassa'],n+j),state:pick(['Aperto','In lavorazione','Chiuso','Aperto','Chiuso'],n+j),emp:pick(EMP,n+j+3),opened:d(-(j*9+n)),channel:pick(['Telefono','Email','Portale'],j)})):[];
  const freq=pick(['Mensile','Trimestrale','Semestrale'],n),step={Mensile:30,Trimestrale:90,Semestrale:180}[freq];
  const lavaggi=pi===3?[...Array.from({length:4},(_,j)=>({name:`Lavaggio ${j+1}`,date:d(-step*(4-j)),team:[pick(EMP,n+j),pick(EMP,n+j+5)],state:j===1&&n%2?'Saltato':'Eseguito',outcome:j===1&&n%2?'Rinviato per maltempo':'Esito regolare – note segnaposto'})),...Array.from({length:2},(_,j)=>({name:`Lavaggio ${j+5}`,date:d(step*j+7),team:[pick(EMP,n+j+2),pick(EMP,n+j+6)],state:'Programmato',outcome:'—'}))]:[];
- const sal=Array.from({length:3},(_,j)=>{let s='Da emettere';if(pi>=3)s='Pagato';else if(pi===2)s=j===0?'Pagato':j===1?'Fatturato':'Da emettere';else if(pi===1&&j===0)s='Fatturato';return{name:`SAL ${j+1}`,amount:amount/3,state:s,date:d(-150+j*50+n)}});
+ const cSteps=['Offerta inviata','Accettazione cliente','Firma contratto','Passaggio a progettazione'].map((name,j)=>({name,date:d(-220+j*12+n),state:pi>=1||j<2?'Completato':j===2?'In corso':'Da avviare'}));
  const tasks=TASK_TITLES.map((tt,j)=>{
   const budget=[12,20,16,10,24,14,8][j]+((n+j)%3)*4;
   let state='Da avviare';
@@ -180,9 +178,9 @@ const COMMESSE=K_SPEC.map(([cid,phase],k)=>{
   });
   return{id:'T'+(j+1),code:`TSK-${String(n).padStart(2,'0')}-${String(j+1).padStart(2,'0')}`,name:`Task ${j+1}`,title:tt,desc:`Descrizione segnaposto per ${tt.toLowerCase()} della Commessa ${n}.`,owner:wEmps[0],workers,spent,budget,left:Math.round((budget-spent)*2)/2,started:spent>0?d(-18+j*2):'Da avviare',due:d(dueOff),dueOff,prio:pick(['Alta','Media','Bassa'],n+j),state,logs};
  });
- return{id:'K'+n,n,name:`Commessa ${n}`,code:`COM-2026-${String(n).padStart(3,'0')}`,clientId:cid,title:`Progetto ${n} – oggetto segnaposto`,phase,pi,st,progress,health,amount,
+ return{id:'K'+n,n,name:`Commessa ${n}`,code:`COM-2026-${String(n).padStart(3,'0')}`,clientId:cid,title:`Progetto ${n} – oggetto segnaposto`,phase,pi,st,progress,health,
   pm:pick(EMP,n+1),start:d(-200+n*8),end:d(60+n*20),address:`Via Cantiere ${n}, Città ${n}`,
-  commerciale:{ref:pick(EMP,n),offer:`Preventivo ${n+20}`,contract:`Contratto ${n}`,signed:d(-210+n*8),pay:pick(['30/60/90 gg','Bonifico a SAL','Anticipo 30% + SAL'],n),sal,docs:['Offerta firmata','Contratto','Capitolato']},
+  commerciale:{ref:pick(EMP,n),offer:`Preventivo ${n+20}`,contract:`Contratto ${n}`,signed:d(-210+n*8),steps:cSteps,docs:['Offerta firmata','Contratto','Capitolato']},
   progettazione:{lead:pick(EMP,n+2),stage:pi>=2?'Esecutivo':pick(['Preliminare','Definitivo'],n),tasks,pratiche:[{name:'Pratica autorizzativa 1',state:pi>=2?'Rilasciata':'In istruttoria'},{name:'Pratica 2',state:pi>=2?'Rilasciata':'Da presentare'}]},
   cantiere:{chief:pick(EMP,n+4),team:[pick(EMP,n+5),pick(EMP,n+6),pick(EMP,n+7)],progress:pi===2?progress:pi>2?100:0,start:pi>=2?d(-80+n):'Da definire',end:pi>=2?d(30+n*5):'Da definire',log:pi>=2?Array.from({length:4},(_,j)=>({date:d(-j*3-1),who:pick(EMP,n+j+5),text:`Attività di cantiere ${4-j} – descrizione segnaposto`})):[],issues:health==='ok'?[]:[{text:'Criticità segnaposto 1',level:health==='risk'?'Alta':'Media'}]},
   manutenzione:{contract:pi===3?`Contratto manutenzione ${n}`:'Da attivare',expiry:pi===3?d(200+n*15):'—',freq,tickets,lavaggi,tech:pick(EMP,n+8)}
@@ -199,12 +197,12 @@ const PREV=P_SPEC.map(([who_,cid,step,e,out,kid],k)=>{
  if(step>=1)ev.push({date:d(rec+4),by:emp,text:step===1?'Sopralluogo programmato':'Sopralluogo eseguito, rilievi caricati'});
  if(step>=2)ev.push({date:d(rec+8),by:emp,text:step===2?`Elaborazione computo in corso (bozza al ${40+n*3}%)`:'Computo metrico completato (rev. 1)'});
  if(step>=3)ev.push({date:d(rec+12),by:emp,text:'Preventivo inviato al committente'});
- if(step>=4)ev.push({date:d(rec+16),by:who_,text:'Richiesta modifiche: revisione importi – rev. 2'});
+ if(step>=4)ev.push({date:d(rec+16),by:who_,text:'Richiesta modifiche tecniche – rev. 2'});
  if(step>=5)ev.push({date:d(rec+20),by:emp,text:out==='accepted'?`Preventivo accettato → creata ${kid?COMMESSE.find(c=>c.id===kid).name:'commessa'}`:'Preventivo rifiutato dal committente (motivo segnaposto)'});
  const state=step<5?STEP_FULL[step]:out==='accepted'?'Accettato':'Rifiutato';
  return{id:'P'+n,n,name:`Preventivo ${n}`,code:`PRV-2026-${String(n).padStart(3,'0')}`,who:who_,clientId:cid,step,out,kid,emp,support:pick(EMP,e+3),
   subject:`Oggetto preventivo ${n} – descrizione segnaposto`,type:pick(['Nuova installazione','Ristrutturazione','Ampliamento','Manutenzione straordinaria'],n),
-  amount:20000+((n*53)%11)*7500,received:d(rec),due:d(rec+30),prio:pick(['Alta','Media','Bassa'],n),state,open:step<5,progress:Math.round(step/5*100),ev:ev.reverse(),next:NEXT[step],
+  received:d(rec),due:d(rec+30),prio:pick(['Alta','Media','Bassa'],n),state,open:step<5,progress:Math.round(step/5*100),ev:ev.reverse(),next:NEXT[step],
   docs:['Richiesta del cliente','Rilievo sopralluogo','Computo metrico','Offerta PDF'].slice(0,Math.max(1,step+1))}});
 
 const cli=id=>CLIENTS.find(c=>c.id===id);
@@ -250,7 +248,7 @@ function vHub(){
  `<div class="hub-search">${searchBox('q-hub',F.qHub,'Cerca tra preventivi e clienti (nome, codice, referente, assegnatario…)','qHub')}</div>`+res+
  `<div class="hub">
   <a href="#/preventivi"><div class="ic">${I.doc}</div><h2>Gestione preventivi</h2><p>Tutti i preventivi in lavorazione: a chi sono affidati, a che punto è l'elaborazione e lo storico di cosa è successo.</p>
-   <div class="stats"><div><strong>${open}</strong><small>In corso</small></div><div><strong>${PREV.filter(p=>p.out==='accepted').length}</strong><small>Accettati</small></div><div><strong>${eur(PREV.filter(p=>p.open).reduce((s,p)=>s+p.amount,0))}</strong><small>Valore in trattativa</small></div></div></a>
+   <div class="stats"><div><strong>${open}</strong><small>In corso</small></div><div><strong>${PREV.filter(p=>p.out==='accepted').length}</strong><small>Accettati</small></div><div><strong>${PREV.length}</strong><small>Totali</small></div></div></a>
   <a href="#/clienti"><div class="ic">${I.users}</div><h2>Clienti</h2><p>I clienti con contratti attivi: anagrafica, commesse e stato di commerciale, cantiere, progettazione e manutenzione.</p>
    <div class="stats"><div><strong>${CLIENTS.length}</strong><small>Clienti attivi</small></div><div><strong>${act}</strong><small>Commesse attive</small></div><div><strong>${COMMESSE.reduce((s,k)=>s+openT(k).length,0)}</strong><small>Ticket aperti</small></div></div></a>
  </div>`;
@@ -275,7 +273,7 @@ function vPrev(id){
  return head(`Gestione preventivi › ${p.code}`,p.name,p.subject,pStateB(p))+
  `<section class="card mb"><div class="card-b"><div class="stepper">${steps}</div>${p.open?`<div class="small muted" style="margin-top:12px">Prossima azione: <b style="color:var(--ink)">${p.next}</b> · in carico a ${p.emp}</div>`:p.kid?`<div class="small" style="margin-top:12px">Convertito in <a href="#/commesse/${p.kid}">${COMMESSE.find(c=>c.id===p.kid).name}</a></div>`:''}</div></section>
  <div class="split"><div class="grid">
-  ${card('Dati del preventivo',dl([['Committente',link],['Tipologia',p.type],['Importo stimato',eur(p.amount)],['Ricevuto il',p.received],['Scadenza offerta',p.due],['Priorità',genB(p.prio)],['Avanzamento',`${bar(p.progress)}<span class="small muted">${p.progress}%</span>`]]))}
+  ${card('Dati del preventivo',dl([['Committente',link],['Tipologia',p.type],['Ricevuto il',p.received],['Scadenza offerta',p.due],['Priorità',genB(p.prio)],['Avanzamento',`${bar(p.progress)}<span class="small muted">${p.progress}%</span>`]]))}
   ${card('Cosa è successo',tl(p.ev),`<span class="small muted">${p.ev.length} eventi</span>`)}
  </div><div class="grid">
   ${card('Affidamento',`<ul class="list-plain"><li><span>${who(p.emp)}</span>${B('Responsabile','b-green')}</li><li><span>${who(p.support)}</span>${B('Supporto tecnico')}</li></ul>`)}
@@ -299,7 +297,7 @@ function vClient(id){
  const ks=kOf(id),ps=pOf(id),t=ks.reduce((s,k)=>s+openT(k).length,0);
  const summary=[`${ks.length} commess${ks.length===1?'a attiva':'e attive'}`,ps.length?`${ps.length} in preventivo`:null,t?`${t} ticket apert${t===1?'o':'i'}`:null].filter(Boolean).join(' · ');
  return head('Clienti › Scheda cliente',c.name,summary,`<button class="btn ghost" onclick="alert('Prototipo: azione segnaposto')">Modifica anagrafica</button>`)+
- `<div class="grid g4 mb"><div class="kpi"><small>Commesse attive</small><strong>${ks.length}</strong></div><div class="kpi"><small>In preventivo</small><strong>${ps.length}</strong></div><div class="kpi"><small>Ticket aperti</small><strong>${t}</strong></div><div class="kpi"><small>Valore contratti</small><strong>${eur(ks.reduce((s,k)=>s+k.amount,0))}</strong></div></div>
+ `<div class="grid g3 mb"><div class="kpi"><small>Commesse attive</small><strong>${ks.length}</strong></div><div class="kpi"><small>In preventivo</small><strong>${ps.length}</strong></div><div class="kpi"><small>Ticket aperti</small><strong>${t}</strong></div></div>
  <div class="split"><div>
   <h2 style="font-size:16px;margin:4px 0 12px">Commesse</h2>
   ${ks.map(k=>`<a class="row-link" href="#/commesse/${k.id}"><div><div class="strong">${k.name} <span class="small muted">· ${k.code}</span></div><div class="small muted">${k.title}</div></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${B(PH_STATE[k.phase],'b-blue')}${healthB(k.health)}<div style="width:90px">${bar(k.progress)}</div></div></a>`).join('')}
@@ -312,7 +310,7 @@ function vClient(id){
 function secSummary(k,s){
  const x=k[s];
  const rows={
-  commerciale:()=>[['Valore contratto',eur(k.amount)],['SAL pagati',`${x.sal.filter(a=>a.state==='Pagato').length} / ${x.sal.length}`],['Referente',x.ref]],
+  commerciale:()=>[['Contratto',x.contract],['Firmato il',x.signed],['Referente',x.ref]],
   cantiere:()=>[['Avanzamento',x.progress+'%'],['Capo cantiere',x.chief],['Fine prevista',x.end]],
   progettazione:()=>[['Task completati',`${x.tasks.filter(t=>t.state==='Completato').length} / ${x.tasks.length}`],['Ore lavorate / disp.',`${hrs(x.tasks.reduce((a,t)=>a+t.spent,0))} / ${hrs(x.tasks.reduce((a,t)=>a+t.budget,0))}`],['Responsabile',x.lead]],
   manutenzione:()=>[['Contratto',x.contract],['Ticket aperti',openT(k).length],['Prossimo lavaggio',(x.lavaggi.find(l=>l.state==='Programmato')||{}).date||'—']]
@@ -331,16 +329,16 @@ function vCommessa(id){
  const k=COMMESSE.find(x=>x.id===id);if(!k)return nf();
  const ev=[{date:d(-2),by:k.pm,text:`Aggiornamento stato: ${PH_STATE[k.phase]}`},{date:d(-9),by:k.commerciale.ref,text:'Emesso documento commerciale segnaposto'},{date:d(-20),by:k.progettazione.lead,text:'Aggiornati i task di progettazione'},{date:d(-40),by:'Sistema',text:`Commessa creata da ${k.commerciale.offer}`}];
  return kHero(k)+`<div class="grid g4 mb">${SECTIONS.map(s=>secSummary(k,s)).join('')}</div>
- <div class="grid g2">${card('Ultime attività',tl(ev))}${card('Dati commessa',dl([['Cliente',`<a href="#/clienti/${k.clientId}">${cli(k.clientId).name}</a>`],['Codice',k.code],['Indirizzo',k.address],['Valore',eur(k.amount)],['Preventivo di origine',k.commerciale.offer],['Project manager',k.pm]]))}</div>`;
+ <div class="grid g2">${card('Ultime attività',tl(ev))}${card('Dati commessa',dl([['Cliente',`<a href="#/clienti/${k.clientId}">${cli(k.clientId).name}</a>`],['Codice',k.code],['Indirizzo',k.address],['Preventivo di origine',k.commerciale.offer],['Project manager',k.pm]]))}</div>`;
 }
 
 function vSection(id,s,tab){
  const k=COMMESSE.find(x=>x.id===id);if(!k||!PH_LABEL[s])return nf();
  const x=k[s];let body='';
  const nav=`<div class="tabs">${SECTIONS.map(t=>`<a class="${t===s?'on':''}" href="#/commesse/${k.id}/${t}">${PH_LABEL[t]}</a>`).join('')}</div>`;
- if(s==='commerciale')body=`<div class="grid g3 mb"><div class="kpi"><small>Valore contratto</small><strong>${eur(k.amount)}</strong></div><div class="kpi"><small>Incassato</small><strong>${eur(x.sal.filter(a=>a.state==='Pagato').reduce((t,a)=>t+a.amount,0))}</strong></div><div class="kpi"><small>Da incassare</small><strong>${eur(x.sal.filter(a=>a.state!=='Pagato').reduce((t,a)=>t+a.amount,0))}</strong></div></div>
-  <div class="split">${tcard('Stati avanzamento lavori (SAL) e fatturazione',['Voce','Data','Importo','Stato'],x.sal.map(a=>`<tr><td class="strong">${a.name}</td><td>${a.date}</td><td>${eur(a.amount)}</td><td>${genB(a.state)}</td></tr>`))}
-  <div class="grid">${card('Contratto',dl([['Preventivo di origine',x.offer],['Contratto',x.contract],['Firmato il',x.signed],['Pagamenti',x.pay],['Referente commerciale',x.ref]]))}${card('Documenti',`<ul class="list-plain">${x.docs.map(t=>`<li><span>${t}</span><span class="small muted">PDF</span></li>`).join('')}</ul>`)}</div></div>`;
+ if(s==='commerciale')body=`<div class="grid g3 mb"><div class="kpi"><small>Contratto</small><strong style="font-size:18px">${x.contract}</strong></div><div class="kpi"><small>Data firma</small><strong style="font-size:18px">${x.signed}</strong></div><div class="kpi"><small>Referente commerciale</small><strong style="font-size:18px">${x.ref}</strong></div></div>
+  <div class="split">${tcard('Avanzamento commerciale',['Fase','Data','Stato'],x.steps.map(a=>`<tr><td class="strong">${a.name}</td><td>${a.date}</td><td>${genB(a.state)}</td></tr>`))}
+  <div class="grid">${card('Contratto',dl([['Preventivo di origine',x.offer],['Contratto',x.contract],['Firmato il',x.signed],['Referente commerciale',x.ref],['Stato sezione',secB(k.st('commerciale'))]]))}${card('Documenti',`<ul class="list-plain">${x.docs.map(t=>`<li><span>${t}</span><span class="small muted">PDF</span></li>`).join('')}</ul>`)}</div></div>`;
  if(s==='cantiere')body=k.pi<2?`<section class="card"><div class="empty">Cantiere non ancora avviato · apertura prevista dopo la fase di progettazione.<br><br>${dl([['Capo cantiere previsto',x.chief],['Squadra prevista',x.team.join(', ')]])}</div></section>`:
   `<div class="grid g3 mb"><div class="kpi"><small>Avanzamento lavori</small><strong>${x.progress}%</strong>${bar(x.progress)}</div><div class="kpi"><small>Inizio lavori</small><strong>${x.start}</strong></div><div class="kpi"><small>Fine prevista</small><strong>${x.end}</strong></div></div>
   <div class="split">${card('Giornale dei lavori',tl(x.log.map(l=>({date:l.date,by:l.who,text:l.text}))))}
@@ -352,8 +350,8 @@ function vSection(id,s,tab){
    body=`<div class="head" style="margin-bottom:16px"><div><div class="eyebrow">Progettazione › ${t.code}</div><h1 style="font-size:22px">${t.name} – ${t.title}</h1><div class="sub">${t.desc}</div></div><div style="display:flex;gap:8px;align-items:center">${genB(t.prio)}${genB(t.state)}</div></div>
    <div class="grid g4 mb">
     <div class="kpi"><small>Tempo lavorato</small><strong>${hrs(t.spent)}</strong>${hbar(t.spent,t.budget)}</div>
-    <div class="kpi"><small>Tempo a disposizione</small><strong>${hrs(t.budget)}</strong><span class="small muted">Budget assegnato</span></div>
-    <div class="kpi"><small>Tempo residuo</small><strong>${remTxt}</strong><span class="small muted">${t.left>=0?'Ancora disponibile':'Oltre il budget ore'}</span></div>
+    <div class="kpi"><small>Tempo a disposizione</small><strong>${hrs(t.budget)}</strong><span class="small muted">Ore assegnate</span></div>
+    <div class="kpi"><small>Tempo residuo</small><strong>${remTxt}</strong><span class="small muted">${t.left>=0?'Ancora disponibile':'Oltre le ore disponibili'}</span></div>
     <div class="kpi"><small>Scadenza consegna</small><strong style="font-size:18px">${t.due}</strong><div style="margin-top:4px">${dueB(t)}</div></div>
    </div>
    <div class="split"><div class="grid">
