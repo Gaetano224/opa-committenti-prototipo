@@ -49,7 +49,7 @@ h1{font-size:26px}.sub{color:var(--muted);margin-top:6px}
 .badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap;background:var(--grey-soft);color:#5b6b70}
 .b-green{background:var(--teal-soft);color:var(--teal)}.b-orange{background:var(--orange-soft);color:var(--orange)}.b-red{background:var(--red-soft);color:var(--red)}.b-blue{background:var(--blue-soft);color:var(--blue)}
 .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
-.bar{height:6px;background:var(--grey-soft);border-radius:6px;overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:var(--teal);border-radius:6px}
+.bar{height:6px;background:var(--grey-soft);border-radius:6px;overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:var(--teal);border-radius:6px}.bar.over i{background:var(--red)}
 table{width:100%;border-collapse:collapse}th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:12px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:middle}tr:last-child td{border-bottom:0}
 tr[data-go]{cursor:pointer}tr[data-go]:hover td{background:#f8fbfa}
@@ -135,15 +135,16 @@ const EMP=Array.from({length:12},(_,i)=>`Dipendente ${i+1}`);
 const ini=n=>'D'+n.replace(/\D/g,'');
 const who=n=>`<span class="avatar">${ini(n)}</span>${n}`;
 
-const PH=['commerciale','progetto','cantiere','manutenzione'];           // ordine di ciclo di vita
-const SECTIONS=['commerciale','cantiere','progetto','manutenzione'];    // ordine di visualizzazione
-const PH_LABEL={commerciale:'Commerciale',progetto:'Progetto',cantiere:'Cantiere',manutenzione:'Manutenzione'};
-const PH_ICON={commerciale:I.euro,progetto:I.ruler,cantiere:I.crane,manutenzione:I.wrench};
-const PH_STATE={commerciale:'Fase commerciale',progetto:'In progettazione',cantiere:'In cantiere',manutenzione:'In manutenzione'};
+const PH=['commerciale','progettazione','cantiere','manutenzione'];           // ordine di ciclo di vita
+const SECTIONS=['commerciale','cantiere','progettazione','manutenzione'];    // ordine di visualizzazione
+const PH_LABEL={commerciale:'Commerciale',progettazione:'Progettazione',cantiere:'Cantiere',manutenzione:'Manutenzione'};
+const PH_ICON={commerciale:I.euro,progettazione:I.ruler,cantiere:I.crane,manutenzione:I.wrench};
+const PH_STATE={commerciale:'Fase commerciale',progettazione:'In progettazione',cantiere:'In cantiere',manutenzione:'In manutenzione'};
 
 const CLIENTS=Array.from({length:6},(_,k)=>{const i=k+1;return{id:'C'+i,name:`Cliente ${i}`,piva:`IT0000000000${i}`,sector:pick(['Residenziale','Industriale','Commerciale','Pubblico','Terziario'],i),address:`Via Esempio ${i*7}, Città ${i}`,ref:`Referente ${i}`,email:`cliente${i}@esempio.it`,tel:`+39 000 000 000${i}`,pec:`cliente${i}@pec.esempio.it`,since:d(-180*i),am:pick(EMP,i)}});
 
-const K_SPEC=[['C1','cantiere'],['C1','manutenzione'],['C1','progetto'],['C2','cantiere'],['C2','manutenzione'],['C3','progetto'],['C4','manutenzione'],['C4','cantiere'],['C5','commerciale'],['C6','manutenzione']];
+const TASK_TITLES=['Rilievo tecnico e impostazione','Elaborazione tavole preliminari','Calcoli strutturali e dimensionamento','Verifica normativa e vincoli','Disegni esecutivi di dettaglio','Computo metrico e specifiche','Revisione interna e consegna'];
+const K_SPEC=[['C1','cantiere'],['C1','manutenzione'],['C1','progettazione'],['C2','cantiere'],['C2','manutenzione'],['C3','progettazione'],['C4','manutenzione'],['C4','cantiere'],['C5','commerciale'],['C6','manutenzione']];
 const COMMESSE=K_SPEC.map(([cid,phase],k)=>{
  const n=k+1,pi=PH.indexOf(phase),amount=45000+((n*37)%9)*12500;
  const st=s=>{const x=PH.indexOf(s);return x<pi?'done':x===pi?'active':'todo'};
@@ -153,10 +154,36 @@ const COMMESSE=K_SPEC.map(([cid,phase],k)=>{
  const freq=pick(['Mensile','Trimestrale','Semestrale'],n),step={Mensile:30,Trimestrale:90,Semestrale:180}[freq];
  const lavaggi=pi===3?[...Array.from({length:4},(_,j)=>({name:`Lavaggio ${j+1}`,date:d(-step*(4-j)),team:[pick(EMP,n+j),pick(EMP,n+j+5)],state:j===1&&n%2?'Saltato':'Eseguito',outcome:j===1&&n%2?'Rinviato per maltempo':'Esito regolare – note segnaposto'})),...Array.from({length:2},(_,j)=>({name:`Lavaggio ${j+5}`,date:d(step*j+7),team:[pick(EMP,n+j+2),pick(EMP,n+j+6)],state:'Programmato',outcome:'—'}))]:[];
  const sal=Array.from({length:3},(_,j)=>{let s='Da emettere';if(pi>=3)s='Pagato';else if(pi===2)s=j===0?'Pagato':j===1?'Fatturato':'Da emettere';else if(pi===1&&j===0)s='Fatturato';return{name:`SAL ${j+1}`,amount:amount/3,state:s,date:d(-150+j*50+n)}});
+ const tasks=TASK_TITLES.map((tt,j)=>{
+  const budget=[12,20,16,10,24,14,8][j]+((n+j)%3)*4;
+  let state='Da avviare';
+  if(pi>=2)state='Completato';
+  else if(pi===1)state=j<2?'Completato':j===2?'In revisione':j<5?(j===3&&n%2?'In ritardo':'In corso'):'Da avviare';
+  else state=j===0?'In corso':'Da avviare';
+  const ratio=state==='Completato'?(j===2&&n%2?1.15:0.9):state==='In revisione'?0.85:state==='In ritardo'?1.2:state==='In corso'?0.55:0;
+  const totalH=Math.round(budget*ratio*2)/2;
+  const wCount=totalH===0?1:(j%3===0?3:j%2===0?2:1);
+  const wEmps=Array.from({length:wCount},(_,w)=>pick(EMP,n+j*2+w+1));
+  const weights=wCount===1?[1]:wCount===2?[0.65,0.35]:[0.5,0.3,0.2];
+  let rem=totalH;
+  const workers=wEmps.map((emp,w)=>{
+   const h=w===wCount-1?Math.round(rem*2)/2:Math.round(totalH*weights[w]*2)/2;
+   rem=Math.max(0,rem-h);
+   return{emp,hours:h,role:w===0?'Responsabile task':w===1?'Progettista':'Supporto tecnico',lastDate:h>0?d(-1-w*2-j):'—',note:h>0?`Attività segnaposto svolta da ${emp}`:'Non ancora avviato'};
+  });
+  const spent=Math.round(workers.reduce((s,w)=>s+w.hours,0)*2)/2;
+  const dueOff=state==='Completato'?-(30-j*3):state==='In ritardo'?-(2+(n%4)):(j*5+3+(n%4));
+  const logs=workers.filter(w=>w.hours>0).flatMap((w,wi)=>{
+   const half=Math.round((w.hours/2)*2)/2;
+   const parts=w.hours>=4?[half,Math.round((w.hours-half)*2)/2]:[w.hours];
+   return parts.map((ph,pi2)=>({date:d(-2-(wi*3)-(pi2*2)),by:w.emp,hours:ph,text:`Sessione di lavoro (+${ph} h) – ${tt.toLowerCase()} (nota segnaposto)`}));
+  });
+  return{id:'T'+(j+1),code:`TSK-${String(n).padStart(2,'0')}-${String(j+1).padStart(2,'0')}`,name:`Task ${j+1}`,title:tt,desc:`Descrizione segnaposto per ${tt.toLowerCase()} della Commessa ${n}.`,owner:wEmps[0],workers,spent,budget,left:Math.round((budget-spent)*2)/2,started:spent>0?d(-18+j*2):'Da avviare',due:d(dueOff),dueOff,prio:pick(['Alta','Media','Bassa'],n+j),state,logs};
+ });
  return{id:'K'+n,n,name:`Commessa ${n}`,code:`COM-2026-${String(n).padStart(3,'0')}`,clientId:cid,title:`Progetto ${n} – oggetto segnaposto`,phase,pi,st,progress,health,amount,
   pm:pick(EMP,n+1),start:d(-200+n*8),end:d(60+n*20),address:`Via Cantiere ${n}, Città ${n}`,
   commerciale:{ref:pick(EMP,n),offer:`Preventivo ${n+20}`,contract:`Contratto ${n}`,signed:d(-210+n*8),pay:pick(['30/60/90 gg','Bonifico a SAL','Anticipo 30% + SAL'],n),sal,docs:['Offerta firmata','Contratto','Capitolato']},
-  progetto:{lead:pick(EMP,n+2),stage:pi>=2?'Esecutivo':pick(['Preliminare','Definitivo'],n),tavole:Array.from({length:5},(_,j)=>({name:`Tavola ${j+1}`,rev:`Rev. ${(n+j)%3}`,state:pi>=2?'Approvata':pick(['Approvata','In revisione','Da elaborare'],j+n),date:d(-90+j*6)})),pratiche:[{name:'Pratica autorizzativa 1',state:pi>=2?'Rilasciata':'In istruttoria'},{name:'Pratica 2',state:pi>=2?'Rilasciata':'Da presentare'}]},
+  progettazione:{lead:pick(EMP,n+2),stage:pi>=2?'Esecutivo':pick(['Preliminare','Definitivo'],n),tasks,pratiche:[{name:'Pratica autorizzativa 1',state:pi>=2?'Rilasciata':'In istruttoria'},{name:'Pratica 2',state:pi>=2?'Rilasciata':'Da presentare'}]},
   cantiere:{chief:pick(EMP,n+4),team:[pick(EMP,n+5),pick(EMP,n+6),pick(EMP,n+7)],progress:pi===2?progress:pi>2?100:0,start:pi>=2?d(-80+n):'Da definire',end:pi>=2?d(30+n*5):'Da definire',log:pi>=2?Array.from({length:4},(_,j)=>({date:d(-j*3-1),who:pick(EMP,n+j+5),text:`Attività di cantiere ${4-j} – descrizione segnaposto`})):[],issues:health==='ok'?[]:[{text:'Criticità segnaposto 1',level:health==='risk'?'Alta':'Media'}]},
   manutenzione:{contract:pi===3?`Contratto manutenzione ${n}`:'Da attivare',expiry:pi===3?d(200+n*15):'—',freq,tickets,lavaggi,tech:pick(EMP,n+8)}
  }});
@@ -191,7 +218,10 @@ const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
 const pStateB=p=>p.out==='accepted'?B('Accettato','b-green'):p.out==='rejected'?B('Rifiutato','b-red'):B(p.state,['b-blue','b-blue','b-orange','b-orange','b-orange'][p.step]);
 const healthB=h=>({ok:B('<i class="dot"></i>In linea','b-green'),warn:B('<i class="dot"></i>Attenzione','b-orange'),risk:B('<i class="dot"></i>Criticità','b-red')})[h];
 const secB=s=>({done:B('Completata','b-green'),active:B('In corso','b-orange'),todo:B('Da avviare')})[s];
-const genB=s=>{const m={'Pagato':'b-green','Fatturato':'b-blue','Approvata':'b-green','In revisione':'b-orange','Rilasciata':'b-green','In istruttoria':'b-orange','Aperto':'b-red','In lavorazione':'b-orange','Chiuso':'b-green','Eseguito':'b-green','Programmato':'b-blue','Saltato':'b-red','Alta':'b-red','Media':'b-orange','Bassa':'b-blue'};return B(s,m[s]||'')};
+const genB=s=>{const m={'Pagato':'b-green','Fatturato':'b-blue','Approvata':'b-green','Completato':'b-green','In corso':'b-blue','In revisione':'b-orange','In ritardo':'b-red','Rilasciata':'b-green','In istruttoria':'b-orange','Aperto':'b-red','In lavorazione':'b-orange','Chiuso':'b-green','Eseguito':'b-green','Programmato':'b-blue','Saltato':'b-red','Alta':'b-red','Media':'b-orange','Bassa':'b-blue'};return B(s,m[s]||'')};
+const hrs=h=>(Number.isInteger(h)?h:h.toFixed(1).replace('.',','))+' h';
+const hbar=(spent,budget)=>{const pct=budget?Math.min(100,Math.round(spent/budget*100)):0;return`<div class="bar ${spent>budget?'over':''}"><i style="width:${pct}%"></i></div>`};
+const dueB=t=>t.state==='Completato'?B('Consegnato','b-green'):t.dueOff<0?B(`Scaduto da ${Math.abs(t.dueOff)} gg`,'b-red'):t.dueOff<=5?B(`Tra ${t.dueOff} gg`,'b-orange'):B(`Tra ${t.dueOff} gg`,'b-blue');
 const tl=ev=>`<ul class="tl">${ev.map(e=>`<li><div class="t">${e.text}</div><div class="m">${e.date} · ${e.by}</div></li>`).join('')}</ul>`;
 const dl=rows=>`<dl class="dl">${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
 const card=(title,body,extra='')=>`<section class="card"><div class="card-h"><h2>${title}</h2>${extra}</div><div class="card-b">${body}</div></section>`;
@@ -199,7 +229,7 @@ const tcard=(title,head,rows,extra='')=>`<section class="card"><div class="card-
 const head=(eb,title,sub,right='')=>`<div class="head"><div><div class="eyebrow">${eb}</div><h1>${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div>${right}</div>`;
 
 /* ============ VISTE ============ */
-const F={qHub:'',qPrev:'',qCli:'',step:'all',emp:'all'};
+const F={qHub:'',qPrev:'',qCli:'',step:'all',emp:'all',tState:'all',tEmp:'all'};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const searchBox=(id,val,ph,key)=>`<div class="search-box">${I.search}<input id="${id}" type="search" placeholder="${ph}" value="${esc(val)}" autocomplete="off">${val?`<button type="button" class="clr" data-clear="${key}" aria-label="Pulisci ricerca">×</button>`:''}</div>`;
 const matchPrev=(p,q)=>{const s=q.trim().toLowerCase();return !s||[p.name,p.code,p.who,p.subject,p.emp,p.state,p.type].join(' ').toLowerCase().includes(s)};
@@ -221,7 +251,7 @@ function vHub(){
  `<div class="hub">
   <a href="#/preventivi"><div class="ic">${I.doc}</div><h2>Gestione preventivi</h2><p>Tutti i preventivi in lavorazione: a chi sono affidati, a che punto è l'elaborazione e lo storico di cosa è successo.</p>
    <div class="stats"><div><strong>${open}</strong><small>In corso</small></div><div><strong>${PREV.filter(p=>p.out==='accepted').length}</strong><small>Accettati</small></div><div><strong>${eur(PREV.filter(p=>p.open).reduce((s,p)=>s+p.amount,0))}</strong><small>Valore in trattativa</small></div></div></a>
-  <a href="#/clienti"><div class="ic">${I.users}</div><h2>Clienti</h2><p>I clienti con contratti attivi: anagrafica, commesse e stato di commerciale, cantiere, progetto e manutenzione.</p>
+  <a href="#/clienti"><div class="ic">${I.users}</div><h2>Clienti</h2><p>I clienti con contratti attivi: anagrafica, commesse e stato di commerciale, cantiere, progettazione e manutenzione.</p>
    <div class="stats"><div><strong>${CLIENTS.length}</strong><small>Clienti attivi</small></div><div><strong>${act}</strong><small>Commesse attive</small></div><div><strong>${COMMESSE.reduce((s,k)=>s+openT(k).length,0)}</strong><small>Ticket aperti</small></div></div></a>
  </div>`;
 }
@@ -284,7 +314,7 @@ function secSummary(k,s){
  const rows={
   commerciale:()=>[['Valore contratto',eur(k.amount)],['SAL pagati',`${x.sal.filter(a=>a.state==='Pagato').length} / ${x.sal.length}`],['Referente',x.ref]],
   cantiere:()=>[['Avanzamento',x.progress+'%'],['Capo cantiere',x.chief],['Fine prevista',x.end]],
-  progetto:()=>[['Fase progettuale',x.stage],['Tavole approvate',`${x.tavole.filter(a=>a.state==='Approvata').length} / ${x.tavole.length}`],['Responsabile',x.lead]],
+  progettazione:()=>[['Task completati',`${x.tasks.filter(t=>t.state==='Completato').length} / ${x.tasks.length}`],['Ore lavorate / disp.',`${hrs(x.tasks.reduce((a,t)=>a+t.spent,0))} / ${hrs(x.tasks.reduce((a,t)=>a+t.budget,0))}`],['Responsabile',x.lead]],
   manutenzione:()=>[['Contratto',x.contract],['Ticket aperti',openT(k).length],['Prossimo lavaggio',(x.lavaggi.find(l=>l.state==='Programmato')||{}).date||'—']]
  }[s]();
  return`<a class="sec" href="#/commesse/${k.id}/${s}"><div class="sec-top"><h3><span class="ic">${PH_ICON[s]}</span>${PH_LABEL[s]}</h3>${secB(k.st(s))}</div><ul>${rows.map(([a,b])=>`<li><span>${a}</span><span class="strong">${b}</span></li>`).join('')}</ul><span class="more">Apri dettaglio →</span></a>`;
@@ -299,7 +329,7 @@ function kHero(k,compact){
 
 function vCommessa(id){
  const k=COMMESSE.find(x=>x.id===id);if(!k)return nf();
- const ev=[{date:d(-2),by:k.pm,text:`Aggiornamento stato: ${PH_STATE[k.phase]}`},{date:d(-9),by:k.commerciale.ref,text:'Emesso documento commerciale segnaposto'},{date:d(-20),by:k.progetto.lead,text:'Caricata revisione tavole'},{date:d(-40),by:'Sistema',text:`Commessa creata da ${k.commerciale.offer}`}];
+ const ev=[{date:d(-2),by:k.pm,text:`Aggiornamento stato: ${PH_STATE[k.phase]}`},{date:d(-9),by:k.commerciale.ref,text:'Emesso documento commerciale segnaposto'},{date:d(-20),by:k.progettazione.lead,text:'Aggiornati i task di progettazione'},{date:d(-40),by:'Sistema',text:`Commessa creata da ${k.commerciale.offer}`}];
  return kHero(k)+`<div class="grid g4 mb">${SECTIONS.map(s=>secSummary(k,s)).join('')}</div>
  <div class="grid g2">${card('Ultime attività',tl(ev))}${card('Dati commessa',dl([['Cliente',`<a href="#/clienti/${k.clientId}">${cli(k.clientId).name}</a>`],['Codice',k.code],['Indirizzo',k.address],['Valore',eur(k.amount)],['Preventivo di origine',k.commerciale.offer],['Project manager',k.pm]]))}</div>`;
 }
@@ -311,12 +341,53 @@ function vSection(id,s,tab){
  if(s==='commerciale')body=`<div class="grid g3 mb"><div class="kpi"><small>Valore contratto</small><strong>${eur(k.amount)}</strong></div><div class="kpi"><small>Incassato</small><strong>${eur(x.sal.filter(a=>a.state==='Pagato').reduce((t,a)=>t+a.amount,0))}</strong></div><div class="kpi"><small>Da incassare</small><strong>${eur(x.sal.filter(a=>a.state!=='Pagato').reduce((t,a)=>t+a.amount,0))}</strong></div></div>
   <div class="split">${tcard('Stati avanzamento lavori (SAL) e fatturazione',['Voce','Data','Importo','Stato'],x.sal.map(a=>`<tr><td class="strong">${a.name}</td><td>${a.date}</td><td>${eur(a.amount)}</td><td>${genB(a.state)}</td></tr>`))}
   <div class="grid">${card('Contratto',dl([['Preventivo di origine',x.offer],['Contratto',x.contract],['Firmato il',x.signed],['Pagamenti',x.pay],['Referente commerciale',x.ref]]))}${card('Documenti',`<ul class="list-plain">${x.docs.map(t=>`<li><span>${t}</span><span class="small muted">PDF</span></li>`).join('')}</ul>`)}</div></div>`;
- if(s==='cantiere')body=k.pi<2?`<section class="card"><div class="empty">Cantiere non ancora avviato · apertura prevista dopo la fase di progetto.<br><br>${dl([['Capo cantiere previsto',x.chief],['Squadra prevista',x.team.join(', ')]])}</div></section>`:
+ if(s==='cantiere')body=k.pi<2?`<section class="card"><div class="empty">Cantiere non ancora avviato · apertura prevista dopo la fase di progettazione.<br><br>${dl([['Capo cantiere previsto',x.chief],['Squadra prevista',x.team.join(', ')]])}</div></section>`:
   `<div class="grid g3 mb"><div class="kpi"><small>Avanzamento lavori</small><strong>${x.progress}%</strong>${bar(x.progress)}</div><div class="kpi"><small>Inizio lavori</small><strong>${x.start}</strong></div><div class="kpi"><small>Fine prevista</small><strong>${x.end}</strong></div></div>
   <div class="split">${card('Giornale dei lavori',tl(x.log.map(l=>({date:l.date,by:l.who,text:l.text}))))}
   <div class="grid">${card('Squadra',`<ul class="list-plain"><li><span>${who(x.chief)}</span>${B('Capo cantiere','b-green')}</li>${x.team.map(t=>`<li><span>${who(t)}</span>${B('Operativo')}</li>`).join('')}</ul>`)}${card('Criticità',x.issues.length?`<ul class="list-plain">${x.issues.map(i=>`<li><span>${i.text}</span>${genB(i.level)}</li>`).join('')}</ul>`:'<span class="muted">Nessuna criticità aperta</span>')}${card('Luogo',dl([['Indirizzo',k.address]]))}</div></div>`;
- if(s==='progetto')body=`<div class="split">${tcard('Elaborati / tavole',['Elaborato','Revisione','Data','Stato'],x.tavole.map(t=>`<tr><td class="strong">${t.name}</td><td>${t.rev}</td><td>${t.date}</td><td>${genB(t.state)}</td></tr>`))}
-  <div class="grid">${card('Progetto',dl([['Responsabile',x.lead],['Fase progettuale',x.stage],['Stato sezione',secB(k.st('progetto'))]]))}${card('Pratiche e autorizzazioni',`<ul class="list-plain">${x.pratiche.map(p=>`<li><span>${p.name}</span>${genB(p.state)}</li>`).join('')}</ul>`)}</div></div>`;
+ if(s==='progettazione'){
+  if(tab){
+   const t=x.tasks.find(z=>z.id===tab);if(!t)return nf();
+   const remTxt=t.left>=0?`${hrs(t.left)}`:`<span style="color:var(--red)">-${hrs(Math.abs(t.left))} (sforato)</span>`;
+   body=`<div class="head" style="margin-bottom:16px"><div><div class="eyebrow">Progettazione › ${t.code}</div><h1 style="font-size:22px">${t.name} – ${t.title}</h1><div class="sub">${t.desc}</div></div><div style="display:flex;gap:8px;align-items:center">${genB(t.prio)}${genB(t.state)}</div></div>
+   <div class="grid g4 mb">
+    <div class="kpi"><small>Tempo lavorato</small><strong>${hrs(t.spent)}</strong>${hbar(t.spent,t.budget)}</div>
+    <div class="kpi"><small>Tempo a disposizione</small><strong>${hrs(t.budget)}</strong><span class="small muted">Budget assegnato</span></div>
+    <div class="kpi"><small>Tempo residuo</small><strong>${remTxt}</strong><span class="small muted">${t.left>=0?'Ancora disponibile':'Oltre il budget ore'}</span></div>
+    <div class="kpi"><small>Scadenza consegna</small><strong style="font-size:18px">${t.due}</strong><div style="margin-top:4px">${dueB(t)}</div></div>
+   </div>
+   <div class="split"><div class="grid">
+    ${tcard('Chi ci ha lavorato e tempo impiegato',['Dipendente','Ruolo','Tempo lavorato','Quota','Ultimo intervento','Note'],t.workers.map(w=>{const pct=t.spent?Math.round(w.hours/t.spent*100):0;return`<tr><td>${who(w.emp)}</td><td class="small">${w.role}</td><td class="strong">${hrs(w.hours)}</td><td class="small muted">${pct}%</td><td class="small">${w.lastDate}</td><td class="small muted">${w.note}</td></tr>`}))}
+    ${card('Registro sessioni di lavoro',t.logs.length?tl(t.logs):'<span class="muted">Nessuna ora ancora registrata su questo task.</span>',`<span class="small muted">${t.logs.length} registrazioni</span>`)}
+   </div><div class="grid">
+    ${card('Dettagli task',dl([['Codice',t.code],['Responsabile',t.owner],['Data avvio',t.started],['Scadenza consegna',`${t.due} ${dueB(t)}`],['Priorità',genB(t.prio)],['Stato',genB(t.state)],['Utilizzo ore',`${hrs(t.spent)} / ${hrs(t.budget)}`]]))}
+    ${card('Note consegna','<p class="muted" style="margin:0;line-height:1.6">Nota segnaposto: riepilogo delle revisioni richieste, file consegnati e dipendenze con gli altri task della commessa.</p>')}
+   </div></div>`;
+  }else{
+   const totSpent=Math.round(x.tasks.reduce((a,t)=>a+t.spent,0)*2)/2;
+   const totBudget=Math.round(x.tasks.reduce((a,t)=>a+t.budget,0)*2)/2;
+   const totLeft=Math.round((totBudget-totSpent)*2)/2;
+   const doneN=x.tasks.filter(t=>t.state==='Completato').length;
+   const openDue=x.tasks.filter(t=>t.state!=='Completato').sort((a,b)=>a.dueOff-b.dueOff)[0];
+   const allEmps=[...new Set(x.tasks.flatMap(t=>t.workers.map(w=>w.emp)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+   const list=x.tasks.filter(t=>(F.tState==='all'||t.state===F.tState)&&(F.tEmp==='all'||t.workers.some(w=>w.emp===F.tEmp)));
+   body=`<div class="grid g4 mb">
+    <div class="kpi"><small>Task completati</small><strong>${doneN} / ${x.tasks.length}</strong>${bar(Math.round(doneN/x.tasks.length*100))}</div>
+    <div class="kpi"><small>Tempo lavorato</small><strong>${hrs(totSpent)}</strong>${hbar(totSpent,totBudget)}</div>
+    <div class="kpi"><small>Tempo a disposizione</small><strong>${hrs(totBudget)}</strong><span class="small muted">${totLeft>=0?`Residuo: ${hrs(totLeft)}`:`Sforato di ${hrs(Math.abs(totLeft))}`}</span></div>
+    <div class="kpi"><small>Prossima scadenza</small><strong style="font-size:18px">${openDue?openDue.due:'Tutte consegnate'}</strong>${openDue?`<div style="margin-top:4px">${dueB(openDue)}</div>`:''}</div>
+   </div>
+   <section class="card mb"><div class="card-h"><h2>Task di progettazione (${list.length})</h2><button class="btn" onclick="alert('Prototipo: azione segnaposto')">+ Nuovo task</button></div>
+   <div class="filters">
+    <select id="t-state"><option value="all">Tutti gli stati</option>${['Da avviare','In corso','In revisione','In ritardo','Completato'].map(st=>`<option ${F.tState===st?'selected':''}>${st}</option>`).join('')}</select>
+    <select id="t-emp"><option value="all">Tutti i dipendenti</option>${allEmps.map(e=>`<option ${F.tEmp===e?'selected':''}>${e}</option>`).join('')}</select>
+   </div>
+   <div class="table-wrap"><table><thead><tr><th>Task</th><th>Chi ci ha lavorato</th><th>Tempo lavorato</th><th>Tempo a disposizione</th><th>Scadenza consegna</th><th>Priorità</th><th>Stato</th></tr></thead><tbody>
+   ${list.map(t=>`<tr data-go="#/commesse/${k.id}/progettazione/${t.id}"><td><div class="strong">${t.name} – ${t.title}</div><div class="small muted">${t.code} · Resp. ${t.owner}</div></td><td>${t.workers.map(w=>`<div class="small" style="margin:2px 0">${who(w.emp)} <span class="muted">(${hrs(w.hours)})</span></div>`).join('')}</td><td><div class="strong">${hrs(t.spent)}</div>${hbar(t.spent,t.budget)}</td><td><div class="strong">${hrs(t.budget)}</div><div class="small ${t.left<0?'':'muted'}" ${t.left<0?'style="color:var(--red);font-weight:600"':''}>${t.left>=0?`Residuo ${hrs(t.left)}`:`Sforato +${hrs(Math.abs(t.left))}`}</div></td><td><div class="strong small">${t.due}</div><div style="margin-top:3px">${dueB(t)}</div></td><td>${genB(t.prio)}</td><td>${genB(t.state)}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Nessun task con questi filtri</td></tr>'}
+   </tbody></table></div></section>
+   <div class="grid g2">${card('Riepilogo progettazione',dl([['Responsabile',x.lead],['Fase progettuale',x.stage],['Stato sezione',secB(k.st('progettazione'))]]))}${card('Pratiche e autorizzazioni',`<ul class="list-plain">${x.pratiche.map(p=>`<li><span>${p.name}</span>${genB(p.state)}</li>`).join('')}</ul>`)}</div>`;
+  }
+ }
  if(s==='manutenzione'){
   if(k.pi<3)body=`<section class="card"><div class="empty">Manutenzione non ancora attiva per questa commessa.<br>Si attiverà al termine del cantiere con il contratto di manutenzione.</div></section>`;
   else{
@@ -337,7 +408,7 @@ function route(){
  const [a,b,c,e]=parts;let html,cr=[['Committenti','#/committenti']],sub='',back=null;
  if(a==='preventivi'){sub='preventivi';cr.push(['Gestione preventivi','#/preventivi']);if(b){const p=PREV.find(x=>x.id===b);cr.push([p?p.name:b]);back=['Gestione preventivi','#/preventivi'];html=vPrev(b)}else{back=['Committenti','#/committenti'];html=vPrevList()}}
  else if(a==='clienti'){sub='clienti';cr.push(['Clienti','#/clienti']);if(b){cr.push([cli(b)?cli(b).name:b]);back=['Clienti','#/clienti'];html=vClient(b)}else{back=['Committenti','#/committenti'];html=vClients()}}
- else if(a==='commesse'){sub='clienti';const k=COMMESSE.find(x=>x.id===b);cr.push(['Clienti','#/clienti']);if(k){const cl=cli(k.clientId);cr.push([cl.name,'#/clienti/'+k.clientId]);cr.push([k.name,'#/commesse/'+k.id]);back=c?[k.name,'#/commesse/'+k.id]:[cl.name,'#/clienti/'+k.clientId];if(c){cr.push([PH_LABEL[c]||c,c==='manutenzione'&&e?'#/commesse/'+k.id+'/manutenzione':null]);if(c==='manutenzione'&&e)cr.push([e==='lavaggi'?'Lavaggi':'Ticket'])}}else back=['Clienti','#/clienti'];html=c?vSection(b,c,e):vCommessa(b)}
+ else if(a==='commesse'){sub='clienti';const k=COMMESSE.find(x=>x.id===b);const sec=c==='progetto'?'progettazione':c;cr.push(['Clienti','#/clienti']);if(k){const cl=cli(k.clientId);cr.push([cl.name,'#/clienti/'+k.clientId]);cr.push([k.name,'#/commesse/'+k.id]);if(sec==='progettazione'&&e){const tk=k.progettazione.tasks.find(t=>t.id===e);back=['Progettazione','#/commesse/'+k.id+'/progettazione'];cr.push(['Progettazione','#/commesse/'+k.id+'/progettazione']);cr.push([tk?tk.name:e])}else{back=sec?[k.name,'#/commesse/'+k.id]:[cl.name,'#/clienti/'+k.clientId];if(sec){cr.push([PH_LABEL[sec]||sec,sec==='manutenzione'&&e?'#/commesse/'+k.id+'/manutenzione':null]);if(sec==='manutenzione'&&e)cr.push([e==='lavaggi'?'Lavaggi':'Ticket'])}}}else back=['Clienti','#/clienti'];html=sec?vSection(b,sec,e):vCommessa(b)}
  else html=vHub();
  cr[cr.length-1][1]=null;
  const tb=document.getElementById('top-back');
@@ -357,6 +428,8 @@ function bind(){
  });
  document.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>{const key=b.dataset.clear;F[key]='';route();const id={qHub:'q-hub',qPrev:'q-prev',qCli:'q-cli'}[key];const n=document.getElementById(id);if(n)n.focus()});
  const em=document.getElementById('emp');if(em)em.onchange=()=>{F.emp=em.value;route()};
+ const ts=document.getElementById('t-state');if(ts)ts.onchange=()=>{F.tState=ts.value;route()};
+ const te=document.getElementById('t-emp');if(te)te.onchange=()=>{F.tEmp=te.value;route()};
 }
 let last='';window.addEventListener('hashchange',()=>{const base=location.hash.split('/').slice(0,3).join('/');if(base!==last)window.scrollTo(0,0);last=base;route()});route();
 </script>
