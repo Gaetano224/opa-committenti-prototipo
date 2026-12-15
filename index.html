@@ -93,7 +93,11 @@ tr[data-go]{cursor:pointer}tr[data-go]:hover td{background:#f8fbfa}
 .tabs a{padding:10px 16px;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px}.tabs a.on{color:var(--teal);border-color:var(--teal)}
 .tabs a .badge{margin-left:6px}
 .empty{padding:30px;text-align:center;color:var(--muted)}
-.btn{border:1px solid var(--teal);background:var(--teal);color:#fff;border-radius:8px;padding:9px 14px;font-weight:600;font-size:13px}.btn.ghost{background:#fff;color:var(--teal)}
+.btn{border:1px solid var(--teal);background:var(--teal);color:#fff;border-radius:8px;padding:9px 14px;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}.btn.ghost{background:#fff;color:var(--teal)}.btn.ghost:hover{background:var(--teal-soft)}
+.head-acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.th-sort{border:0;background:none;padding:0;font:inherit;color:inherit;display:inline-flex;align-items:center;gap:5px;font-weight:600;white-space:nowrap}
+.th-sort:hover,.th-sort.on{color:var(--teal)}
+.th-sort .arr{font-size:10px;opacity:.4}.th-sort.on .arr{opacity:1}
 .list-plain{list-style:none;margin:0;padding:0}.list-plain li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.list-plain li:last-child{border:0}
 .row-link{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);margin-bottom:10px;transition:.15s}
 .avatar{width:28px;height:28px;border-radius:50%;background:var(--teal-soft);color:var(--teal);display:inline-grid;place-items:center;font-size:11px;font-weight:700;margin-right:8px;vertical-align:middle}
@@ -179,7 +183,7 @@ const COMMESSE=K_SPEC.map(([cid,phase],k)=>{
   return{id:'T'+(j+1),code:`TSK-${String(n).padStart(2,'0')}-${String(j+1).padStart(2,'0')}`,name:`Task ${j+1}`,title:tt,desc:`Descrizione segnaposto per ${tt.toLowerCase()} della Commessa ${n}.`,owner:wEmps[0],workers,spent,budget,left:Math.round((budget-spent)*2)/2,started:spent>0?d(-18+j*2):'Da avviare',due:d(dueOff),dueOff,prio:pick(['Alta','Media','Bassa'],n+j),state,logs};
  });
  return{id:'K'+n,n,name:`Commessa ${n}`,code:`COM-2026-${String(n).padStart(3,'0')}`,clientId:cid,title:`Progetto ${n} – oggetto segnaposto`,phase,pi,st,progress,health,
-  pm:pick(EMP,n+1),start:d(-200+n*8),end:d(60+n*20),address:`Via Cantiere ${n}, Città ${n}`,
+  pm:pick(EMP,n+1),start:d(-200+n*8),end:d(60+n*20),startOff:-200+n*8,endOff:60+n*20,address:`Via Cantiere ${n}, Città ${n}`,
   commerciale:{ref:pick(EMP,n),offer:`Preventivo ${n+20}`,contract:`Contratto ${n}`,signed:d(-210+n*8),steps:cSteps,docs:['Offerta firmata','Contratto','Capitolato']},
   progettazione:{lead:pick(EMP,n+2),stage:pi>=2?'Esecutivo':pick(['Preliminare','Definitivo'],n),tasks,pratiche:[{name:'Pratica autorizzativa 1',state:pi>=2?'Rilasciata':'In istruttoria'},{name:'Pratica 2',state:pi>=2?'Rilasciata':'Da presentare'}]},
   cantiere:{chief:pick(EMP,n+4),team:[pick(EMP,n+5),pick(EMP,n+6),pick(EMP,n+7)],progress:pi===2?progress:pi>2?100:0,start:pi>=2?d(-80+n):'Da definire',end:pi>=2?d(30+n*5):'Da definire',log:pi>=2?Array.from({length:4},(_,j)=>({date:d(-j*3-1),who:pick(EMP,n+j+5),text:`Attività di cantiere ${4-j} – descrizione segnaposto`})):[],issues:health==='ok'?[]:[{text:'Criticità segnaposto 1',level:health==='risk'?'Alta':'Media'}]},
@@ -200,9 +204,11 @@ const PREV=P_SPEC.map(([who_,cid,step,e,out,kid],k)=>{
  if(step>=4)ev.push({date:d(rec+16),by:who_,text:'Richiesta modifiche tecniche – rev. 2'});
  if(step>=5)ev.push({date:d(rec+20),by:emp,text:out==='accepted'?`Preventivo accettato → creata ${kid?COMMESSE.find(c=>c.id===kid).name:'commessa'}`:'Preventivo rifiutato dal committente (motivo segnaposto)'});
  const state=step<5?STEP_FULL[step]:out==='accepted'?'Accettato':'Rifiutato';
- return{id:'P'+n,n,name:`Preventivo ${n}`,code:`PRV-2026-${String(n).padStart(3,'0')}`,who:who_,clientId:cid,step,out,kid,emp,support:pick(EMP,e+3),
+ const prio=pick(['Alta','Media','Bassa'],n);
+ const channel=pick(['Email','Telefono','Sito web'],n);
+ return{id:'P'+n,n,name:`Preventivo ${n}`,code:`PRV-2026-${String(n).padStart(3,'0')}`,who:who_,clientId:cid,step,phaseOrder:step<5?step:(out==='accepted'?5:6),out,kid,emp,support:pick(EMP,e+3),
   subject:`Oggetto preventivo ${n} – descrizione segnaposto`,type:pick(['Nuova installazione','Ristrutturazione','Ampliamento','Manutenzione straordinaria'],n),
-  received:d(rec),due:d(rec+30),prio:pick(['Alta','Media','Bassa'],n),state,open:step<5,progress:Math.round(step/5*100),ev:ev.reverse(),next:NEXT[step],
+  received:d(rec),recOff:rec,due:d(rec+30),dueOff:rec+30,prio,prioRank:{Alta:3,Media:2,Bassa:1}[prio],channel,state,open:step<5,progress:Math.round(step/5*100),ev:ev.reverse(),next:NEXT[step],
   docs:['Richiesta del cliente','Rilievo sopralluogo','Computo metrico','Offerta PDF'].slice(0,Math.max(1,step+1))}});
 
 const cli=id=>CLIENTS.find(c=>c.id===id);
@@ -227,11 +233,13 @@ const tcard=(title,head,rows,extra='')=>`<section class="card"><div class="card-
 const head=(eb,title,sub,right='')=>`<div class="head"><div><div class="eyebrow">${eb}</div><h1>${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div>${right}</div>`;
 
 /* ============ VISTE ============ */
-const F={qHub:'',qPrev:'',qCli:'',step:'all',emp:'all',tState:'all',tEmp:'all'};
+const F={qHub:'',qPrev:'',qPrevFull:'',qCli:'',qComm:'',step:'all',emp:'all',pfState:'all',pfEmp:'all',pfPrio:'all',pfSort:'recOff',pfDir:'desc',cCli:'all',cPhase:'all',cHealth:'all',cSort:'n',cDir:'asc',tState:'all',tEmp:'all'};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const searchBox=(id,val,ph,key)=>`<div class="search-box">${I.search}<input id="${id}" type="search" placeholder="${ph}" value="${esc(val)}" autocomplete="off">${val?`<button type="button" class="clr" data-clear="${key}" aria-label="Pulisci ricerca">×</button>`:''}</div>`;
-const matchPrev=(p,q)=>{const s=q.trim().toLowerCase();return !s||[p.name,p.code,p.who,p.subject,p.emp,p.state,p.type].join(' ').toLowerCase().includes(s)};
+const matchPrev=(p,q)=>{const s=q.trim().toLowerCase();return !s||[p.name,p.code,p.who,p.subject,p.emp,p.support,p.state,p.type,p.channel].join(' ').toLowerCase().includes(s)};
 const matchCli=(c,q)=>{const s=q.trim().toLowerCase();return !s||[c.name,c.sector,c.address,c.ref,c.am,c.piva,c.email].join(' ').toLowerCase().includes(s)};
+const matchComm=(k,q)=>{const s=q.trim().toLowerCase();const c=cli(k.clientId);return !s||[k.name,k.code,k.title,k.pm,k.address,PH_STATE[k.phase],c?c.name:''].join(' ').toLowerCase().includes(s)};
+const thSort=(table,col,label,curCol,curDir)=>`<th><button type="button" class="th-sort ${curCol===col?'on':''}" data-sort-t="${table}" data-sort-c="${col}">${label}<span class="arr">${curCol===col?(curDir==='asc'?'▲':'▼'):'⇅'}</span></button></th>`;
 
 function vHub(){
  const open=PREV.filter(p=>p.open).length,act=COMMESSE.length;
@@ -258,12 +266,39 @@ function vPrevList(){
  const counts=STEPS.map((_,i)=>PREV.filter(p=>p.open&&p.step===i).length);
  const list=PREV.filter(p=>(F.step==='all'||(F.step==='ok'?p.out==='accepted':F.step==='ko'?p.out==='rejected':p.open&&p.step==+F.step))&&(F.emp==='all'||p.emp===F.emp)&&matchPrev(p,F.qPrev));
  const pb=(k,label,n)=>`<button class="${F.step==k?'on':''}" data-step="${k}"><strong>${n}</strong><small>${label}</small></button>`;
- return head('Committenti › Gestione preventivi','Gestione preventivi','Pipeline dei preventivi, assegnatari e avanzamento dell\'elaborazione.',`<button class="btn" onclick="alert('Prototipo: azione segnaposto')">+ Nuovo preventivo</button>`)+
+ return head('Committenti › Gestione preventivi','Gestione preventivi','Pipeline dei preventivi, assegnatari e avanzamento dell\'elaborazione.',`<div class="head-acts"><a class="btn ghost" href="#/preventivi/completa">Vista tabellare completa →</a><button class="btn" onclick="alert('Prototipo: azione segnaposto')">+ Nuovo preventivo</button></div>`)+
  `<div class="pipe">${pb('all','Tutti',PREV.length)}${STEPS.slice(0,5).map((s,i)=>pb(i,STEP_FULL[i],counts[i])).join('')}${pb('ok','Accettati',PREV.filter(p=>p.out==='accepted').length)}${pb('ko','Rifiutati',PREV.filter(p=>p.out==='rejected').length)}</div>
  <section class="card"><div class="filters">${searchBox('q-prev',F.qPrev,'Cerca tra i preventivi (nome, codice, committente, assegnatario…)','qPrev')}<select id="emp"><option value="all">Tutti gli assegnatari</option>${[...new Set(PREV.map(p=>p.emp))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).map(e=>`<option ${F.emp===e?'selected':''}>${e}</option>`).join('')}</select></div>
  <div class="table-wrap"><table><thead><tr><th>Preventivo</th><th>Committente</th><th>Affidato a</th><th>Stato</th><th>Avanzamento</th><th>Ultimo evento</th><th>Scadenza</th></tr></thead><tbody>
  ${list.map(p=>`<tr data-go="#/preventivi/${p.id}"><td><div class="strong">${p.name}</div><div class="small muted">${p.code}</div></td><td>${p.who}${p.clientId?'<div class="small muted">Cliente esistente</div>':'<div class="small muted">Nuovo committente</div>'}</td><td>${who(p.emp)}</td><td>${pStateB(p)}</td><td style="min-width:120px">${bar(p.progress)}<div class="small muted">${p.progress}%</div></td><td><div class="small">${p.ev[0].text}</div><div class="small muted">${p.ev[0].date}</div></td><td class="small">${p.open?p.due:'—'}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Nessun preventivo con questi filtri</td></tr>'}
  </tbody></table></div></section>`;
+}
+
+function vPrevFull(){
+ const allStates=[...STEP_FULL.slice(0,5),'Accettato','Rifiutato'];
+ const allEmps=[...new Set(PREV.map(p=>p.emp))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ const cmp=(a,b)=>{
+  const dir=F.pfDir==='asc'?1:-1;
+  const k=F.pfSort;
+  if(k==='n'||k==='recOff'||k==='dueOff'||k==='phaseOrder'||k==='progress'||k==='prioRank')return (a[k]-b[k])*dir;
+  return String(a[k]).localeCompare(String(b[k]),'it',{numeric:true})*dir;
+ };
+ const list=PREV.filter(p=>(F.pfState==='all'||p.state===F.pfState)&&(F.pfEmp==='all'||p.emp===F.pfEmp)&&(F.pfPrio==='all'||p.prio===F.pfPrio)&&matchPrev(p,F.qPrevFull)).sort(cmp);
+ const th=(col,lbl)=>thSort('pf',col,lbl,F.pfSort,F.pfDir);
+ return head('Gestione preventivi › Vista completa','Preventivi – vista tabellare completa','Tabella completa ordinabile per data di stipula, fase, priorità, committente, assegnatario e scadenza.',`<button class="btn" onclick="alert('Prototipo: azione segnaposto')">+ Nuovo preventivo</button>`)+
+ `<section class="card">
+  <div class="card-h"><h2>${list.length} di ${PREV.length} preventivi</h2><span class="small muted">Clicca sulle intestazioni di colonna per ordinare</span></div>
+  <div class="filters">
+   ${searchBox('q-prev-full',F.qPrevFull,'Cerca in tutta la tabella (codice, committente, tipologia, assegnatario…)','qPrevFull')}
+   <select id="pf-state"><option value="all">Tutte le fasi</option>${allStates.map(s=>`<option ${F.pfState===s?'selected':''}>${s}</option>`).join('')}</select>
+   <select id="pf-emp"><option value="all">Tutti gli assegnatari</option>${allEmps.map(e=>`<option ${F.pfEmp===e?'selected':''}>${e}</option>`).join('')}</select>
+   <select id="pf-prio"><option value="all">Tutte le priorità</option>${['Alta','Media','Bassa'].map(pr=>`<option ${F.pfPrio===pr?'selected':''}>${pr}</option>`).join('')}</select>
+   <select id="pf-sort">${[['recOff','Ordina: Data stipula'],['phaseOrder','Ordina: Fase'],['dueOff','Ordina: Scadenza'],['who','Ordina: Committente'],['prioRank','Ordina: Priorità'],['progress','Ordina: Avanzamento'],['emp','Ordina: Affidato a'],['n','Ordina: Codice']].map(([v,l])=>`<option value="${v}" ${F.pfSort===v?'selected':''}>${l}</option>`).join('')}</select>
+   <button type="button" class="btn ghost" id="pf-dir" title="Inverti ordinamento">${F.pfDir==='asc'?'↑ Crescente':'↓ Decrescente'}</button>
+  </div>
+  <div class="table-wrap"><table><thead><tr>${th('n','Preventivo')}${th('who','Committente')}${th('type','Tipologia')}${th('recOff','Data stipula')}${th('phaseOrder','Fase')}${th('progress','Avanzamento')}${th('emp','Affidato a')}<th>Supporto</th>${th('prioRank','Priorità')}${th('dueOff','Scadenza')}<th>Canale</th></tr></thead><tbody>
+  ${list.map(p=>`<tr data-go="#/preventivi/${p.id}"><td><div class="strong">${p.name}</div><div class="small muted">${p.code}</div></td><td><div class="strong">${p.who}</div><div class="small muted">${p.clientId?'Cliente esistente':'Nuovo committente'}</div></td><td class="small">${p.type}</td><td class="small strong">${p.received}</td><td>${pStateB(p)}</td><td style="min-width:110px">${bar(p.progress)}<div class="small muted">${p.progress}%</div></td><td>${who(p.emp)}</td><td class="small muted">${p.support}</td><td>${genB(p.prio)}</td><td class="small">${p.open?p.due:'—'}</td><td class="small muted">${p.channel}</td></tr>`).join('')||'<tr><td colspan="11" class="empty">Nessun preventivo con questi filtri</td></tr>'}
+  </tbody></table></div></section>`;
 }
 
 function vPrev(id){
@@ -285,11 +320,43 @@ function vPrev(id){
 function vClients(){
  const list=CLIENTS.filter(c=>matchCli(c,F.qCli));
  const label=F.qCli.trim()?`${list.length} di ${CLIENTS.length} clienti`:`${CLIENTS.length} clienti`;
- return head('Committenti › Clienti','Clienti','Clienti con contratti attivi.')+
+ return head('Committenti › Clienti','Clienti','Clienti con contratti attivi.',`<a class="btn" href="#/commesse">Vedi tutte le commesse (${COMMESSE.length}) →</a>`)+
  `<section class="card"><div class="card-h"><h2>${label}</h2></div><div class="filters">${searchBox('q-cli',F.qCli,'Cerca tra i clienti (nome, settore, referente, sede, account…)','qCli')}</div>
  <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Settore</th><th>Referente</th><th>Commesse attive</th><th>In preventivo</th><th>Ticket aperti</th><th>Account</th></tr></thead><tbody>
  ${list.map(c=>{const ks=kOf(c.id),t=ks.reduce((s,k)=>s+openT(k).length,0);return`<tr data-go="#/clienti/${c.id}"><td><div class="strong">${c.name}</div><div class="small muted">${c.address}</div></td><td>${c.sector}</td><td>${c.ref}</td><td>${B(ks.length,'b-green')}</td><td>${pOf(c.id).length?B(pOf(c.id).length,'b-orange'):'<span class="muted">0</span>'}</td><td>${t?B(t,'b-red'):'<span class="muted">0</span>'}</td><td>${who(c.am)}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">Nessun cliente trovato</td></tr>'}
  </tbody></table></div></section>`;
+}
+
+function vCommesseAll(){
+ const hRank={ok:1,warn:2,risk:3};
+ const cmp=(a,b)=>{
+  const dir=F.cDir==='asc'?1:-1,k=F.cSort;
+  if(k==='n'||k==='pi'||k==='progress'||k==='startOff')return (a[k]-b[k])*dir;
+  if(k==='health')return (hRank[a.health]-hRank[b.health])*dir;
+  if(k==='tickets')return (openT(a).length-openT(b).length)*dir;
+  if(k==='client')return cli(a.clientId).name.localeCompare(cli(b.clientId).name,'it',{numeric:true})*dir;
+  return String(a[k]).localeCompare(String(b[k]),'it',{numeric:true})*dir;
+ };
+ const list=COMMESSE.filter(k=>(F.cCli==='all'||k.clientId===F.cCli)&&(F.cPhase==='all'||k.phase===F.cPhase)&&(F.cHealth==='all'||k.health===F.cHealth)&&matchComm(k,F.qComm)).sort(cmp);
+ const th=(col,lbl)=>thSort('c',col,lbl,F.cSort,F.cDir);
+ return head('Clienti › Tutte le commesse','Tutte le commesse','Panoramica completa di tutte le commesse attive tra i clienti.')+
+ `<div class="grid g4 mb">
+  <div class="kpi"><small>Totale commesse</small><strong>${COMMESSE.length}</strong></div>
+  <div class="kpi"><small>In progettazione</small><strong>${COMMESSE.filter(k=>k.phase==='progettazione').length}</strong></div>
+  <div class="kpi"><small>In cantiere</small><strong>${COMMESSE.filter(k=>k.phase==='cantiere').length}</strong></div>
+  <div class="kpi"><small>In manutenzione</small><strong>${COMMESSE.filter(k=>k.phase==='manutenzione').length}</strong></div>
+ </div>
+ <section class="card">
+  <div class="card-h"><h2>${list.length} di ${COMMESSE.length} commesse</h2><span class="small muted">Clicca su una commessa per aprirne la scheda</span></div>
+  <div class="filters">
+   ${searchBox('q-comm',F.qComm,'Cerca commessa, codice, cliente, project manager…','qComm')}
+   <select id="c-cli"><option value="all">Tutti i clienti</option>${CLIENTS.map(c=>`<option value="${c.id}" ${F.cCli===c.id?'selected':''}>${c.name}</option>`).join('')}</select>
+   <select id="c-phase"><option value="all">Tutte le fasi</option>${PH.map(p=>`<option value="${p}" ${F.cPhase===p?'selected':''}>${PH_LABEL[p]}</option>`).join('')}</select>
+   <select id="c-health"><option value="all">Tutte le condizioni</option><option value="ok" ${F.cHealth==='ok'?'selected':''}>In linea</option><option value="warn" ${F.cHealth==='warn'?'selected':''}>Attenzione</option><option value="risk" ${F.cHealth==='risk'?'selected':''}>Criticità</option></select>
+  </div>
+  <div class="table-wrap"><table><thead><tr>${th('n','Commessa')}${th('client','Cliente')}${th('pi','Fase')}${th('health','Salute')}${th('pm','Project manager')}${th('progress','Avanzamento')}${th('startOff','Periodo')}${th('tickets','Ticket aperti')}</tr></thead><tbody>
+  ${list.map(k=>{const c=cli(k.clientId),ot=openT(k).length;return`<tr data-go="#/commesse/${k.id}"><td><div class="strong">${k.name} <span class="small muted">· ${k.code}</span></div><div class="small muted">${k.title}</div></td><td><a href="#/clienti/${c.id}" onclick="event.stopPropagation()" class="strong">${c.name}</a><div class="small muted">${c.sector}</div></td><td>${B(PH_STATE[k.phase],'b-blue')}</td><td>${healthB(k.health)}</td><td>${who(k.pm)}</td><td style="min-width:110px">${bar(k.progress)}<div class="small muted">${k.progress}%</div></td><td class="small">${k.start} → ${k.end}</td><td>${ot?B(ot,'b-red'):'<span class="muted">0</span>'}</td></tr>`}).join('')||'<tr><td colspan="8" class="empty">Nessuna commessa con questi filtri</td></tr>'}
+  </tbody></table></div></section>`;
 }
 
 function vClient(id){
@@ -404,9 +471,9 @@ const nf=()=>`<section class="card"><div class="empty">Pagina non trovata. <a hr
 function route(){
  const parts=(location.hash.replace(/^#\/?/,'')||'committenti').split('/');
  const [a,b,c,e]=parts;let html,cr=[['Committenti','#/committenti']],sub='',back=null;
- if(a==='preventivi'){sub='preventivi';cr.push(['Gestione preventivi','#/preventivi']);if(b){const p=PREV.find(x=>x.id===b);cr.push([p?p.name:b]);back=['Gestione preventivi','#/preventivi'];html=vPrev(b)}else{back=['Committenti','#/committenti'];html=vPrevList()}}
+ if(a==='preventivi'){sub='preventivi';cr.push(['Gestione preventivi','#/preventivi']);if(b==='completa'){cr.push(['Vista tabellare completa']);back=['Gestione preventivi','#/preventivi'];html=vPrevFull()}else if(b){const p=PREV.find(x=>x.id===b);cr.push([p?p.name:b]);back=['Gestione preventivi','#/preventivi'];html=vPrev(b)}else{back=['Committenti','#/committenti'];html=vPrevList()}}
  else if(a==='clienti'){sub='clienti';cr.push(['Clienti','#/clienti']);if(b){cr.push([cli(b)?cli(b).name:b]);back=['Clienti','#/clienti'];html=vClient(b)}else{back=['Committenti','#/committenti'];html=vClients()}}
- else if(a==='commesse'){sub='clienti';const k=COMMESSE.find(x=>x.id===b);const sec=c==='progetto'?'progettazione':c;cr.push(['Clienti','#/clienti']);if(k){const cl=cli(k.clientId);cr.push([cl.name,'#/clienti/'+k.clientId]);cr.push([k.name,'#/commesse/'+k.id]);if(sec==='progettazione'&&e){const tk=k.progettazione.tasks.find(t=>t.id===e);back=['Progettazione','#/commesse/'+k.id+'/progettazione'];cr.push(['Progettazione','#/commesse/'+k.id+'/progettazione']);cr.push([tk?tk.name:e])}else{back=sec?[k.name,'#/commesse/'+k.id]:[cl.name,'#/clienti/'+k.clientId];if(sec){cr.push([PH_LABEL[sec]||sec,sec==='manutenzione'&&e?'#/commesse/'+k.id+'/manutenzione':null]);if(sec==='manutenzione'&&e)cr.push([e==='lavaggi'?'Lavaggi':'Ticket'])}}}else back=['Clienti','#/clienti'];html=sec?vSection(b,sec,e):vCommessa(b)}
+ else if(a==='commesse'){sub='clienti';cr.push(['Clienti','#/clienti']);if(!b){cr.push(['Tutte le commesse']);back=['Clienti','#/clienti'];html=vCommesseAll()}else{const k=COMMESSE.find(x=>x.id===b);const sec=c==='progetto'?'progettazione':c;if(k){const cl=cli(k.clientId);cr.push([cl.name,'#/clienti/'+k.clientId]);cr.push([k.name,'#/commesse/'+k.id]);if(sec==='progettazione'&&e){const tk=k.progettazione.tasks.find(t=>t.id===e);back=['Progettazione','#/commesse/'+k.id+'/progettazione'];cr.push(['Progettazione','#/commesse/'+k.id+'/progettazione']);cr.push([tk?tk.name:e])}else{back=sec?[k.name,'#/commesse/'+k.id]:[cl.name,'#/clienti/'+k.clientId];if(sec){cr.push([PH_LABEL[sec]||sec,sec==='manutenzione'&&e?'#/commesse/'+k.id+'/manutenzione':null]);if(sec==='manutenzione'&&e)cr.push([e==='lavaggi'?'Lavaggi':'Ticket'])}}}else back=['Clienti','#/clienti'];html=sec?vSection(b,sec,e):vCommessa(b)}}
  else html=vHub();
  cr[cr.length-1][1]=null;
  const tb=document.getElementById('top-back');
@@ -421,13 +488,15 @@ function route(){
 function bind(){
  document.querySelectorAll('[data-go]').forEach(r=>r.onclick=()=>location.hash=r.dataset.go);
  document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{F.step=b.dataset.step;route()});
- [['q-hub','qHub'],['q-prev','qPrev'],['q-cli','qCli']].forEach(([id,key])=>{
+ [['q-hub','qHub'],['q-prev','qPrev'],['q-prev-full','qPrevFull'],['q-cli','qCli'],['q-comm','qComm']].forEach(([id,key])=>{
   const el=document.getElementById(id);if(el)el.oninput=()=>{const pos=el.selectionStart;F[key]=el.value;route();const n=document.getElementById(id);if(n){n.focus();n.setSelectionRange(pos,pos)}};
  });
- document.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>{const key=b.dataset.clear;F[key]='';route();const id={qHub:'q-hub',qPrev:'q-prev',qCli:'q-cli'}[key];const n=document.getElementById(id);if(n)n.focus()});
- const em=document.getElementById('emp');if(em)em.onchange=()=>{F.emp=em.value;route()};
- const ts=document.getElementById('t-state');if(ts)ts.onchange=()=>{F.tState=ts.value;route()};
- const te=document.getElementById('t-emp');if(te)te.onchange=()=>{F.tEmp=te.value;route()};
+ document.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>{const key=b.dataset.clear;F[key]='';route();const id={qHub:'q-hub',qPrev:'q-prev',qPrevFull:'q-prev-full',qCli:'q-cli',qComm:'q-comm'}[key];const n=document.getElementById(id);if(n)n.focus()});
+ document.querySelectorAll('[data-sort-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.sortT,col=b.dataset.sortC,sk=t+'Sort',dk=t+'Dir';if(F[sk]===col)F[dk]=F[dk]==='asc'?'desc':'asc';else{F[sk]=col;F[dk]=col==='recOff'||col==='prioRank'?'desc':'asc'}route()});
+ [['emp','emp'],['pf-state','pfState'],['pf-emp','pfEmp'],['pf-prio','pfPrio'],['pf-sort','pfSort'],['c-cli','cCli'],['c-phase','cPhase'],['c-health','cHealth'],['t-state','tState'],['t-emp','tEmp']].forEach(([id,key])=>{
+  const el=document.getElementById(id);if(el)el.onchange=()=>{F[key]=el.value;route()};
+ });
+ const pd=document.getElementById('pf-dir');if(pd)pd.onclick=()=>{F.pfDir=F.pfDir==='asc'?'desc':'asc';route()};
 }
 let last='';window.addEventListener('hashchange',()=>{const base=location.hash.split('/').slice(0,3).join('/');if(base!==last)window.scrollTo(0,0);last=base;route()});route();
 </script>
