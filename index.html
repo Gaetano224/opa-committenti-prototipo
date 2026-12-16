@@ -18,8 +18,6 @@ h1,h2,h3{font-family:Manrope,sans-serif;margin:0}
 .nav-item.active{background:rgba(255,255,255,.14);color:#fff}
 .nav-item svg{width:18px;height:18px;flex:none}
 .nav-item .tag-ph{margin-left:auto;font-size:10px;padding:2px 6px;border-radius:10px;background:rgba(255,255,255,.1);color:#9cc4bb;font-weight:500}
-.nav-sub{display:flex;flex-direction:column;margin:2px 0 8px 30px;border-left:1px solid rgba(255,255,255,.18)}
-.nav-sub a{color:#b6d6cf;padding:7px 12px;font-size:13px}.nav-sub a:hover,.nav-sub a.active{color:#fff;font-weight:600}
 .side-foot{margin-top:auto;font-size:11px;color:#9cc4bb;padding:0 8px;line-height:1.5}
 .main{margin-left:240px;min-height:100vh}
 .topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 32px;position:sticky;top:0;z-index:10}
@@ -521,13 +519,12 @@ document.getElementById('drawer-bg').onclick=closeDrawer;
 window.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeDrawer()});
 
 /* ============ ROUTER ============ */
-function renderNav(activeMain,sub){
+function renderNav(activeMain){
  const item=(href,icon,label,key,ph)=>`<a class="nav-item ${activeMain===key?'active':''}" href="${href}">${icon}<span>${label}</span>${ph?'<span class="tag-ph">Placeholder</span>':''}</a>`;
  document.getElementById('nav').innerHTML=
   item('#/attivita',I.check,'Le mie attività','attivita',true)+
   item('#/inbox',I.inbox,'Inbox','inbox',true)+
   item('#/committenti',I.users,'Committenti','committenti',false)+
-  `<div class="nav-sub"><a class="${sub==='commerciale'?'active':''}" href="#/commerciale">Commerciale</a><a class="${sub==='clienti'?'active':''}" href="#/clienti">Clienti</a><a class="${sub==='commesse'?'active':''}" href="#/commesse">Commesse</a></div>`+
   item('#/assistenza',I.headset,'Assistenza','assistenza',true)+
   item('#/calendario',I.cal,'Calendario','calendario',true)+
   item('#/riunioni',I.video,'Riunioni','riunioni',true);
@@ -559,7 +556,7 @@ function route(){
  if(back){tb.classList.remove('off');tb.href=back[1];tb.title=`Torna a ${back[0]}`;tb.removeAttribute('aria-disabled')}
  else{tb.classList.add('off');tb.href='#/committenti';tb.title='Sei nella pagina iniziale';tb.setAttribute('aria-disabled','true')}
  document.getElementById('crumbs').innerHTML=cr.map(([t,h],i)=>(i?'<span>›</span>':'')+(h?`<a href="${h}">${t}</a>`:`<b>${t}</b>`)).join('');
- renderNav(activeMain,sub);
+ renderNav(activeMain);
  document.getElementById('view').innerHTML=(back?`<a class="back-bar" href="${back[1]}">${I.back}<span>Torna a ${back[0]}</span></a>`:'')+html;
  document.getElementById('sb').classList.remove('open');
  bind();
